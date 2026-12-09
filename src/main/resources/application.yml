@@ -1,3 +1,10 @@
+# ============================================================
+# 驰行汽车租赁管理系统
+# 前台首页：http://localhost:8080/index.html
+# 管理后台：http://localhost:8080/admin/index.html
+# 接口文档：http://localhost:8080/swagger-ui.html
+# 演示账号：admin / 123456（管理员）、zhangsan / 123456（普通用户）
+# ============================================================
 server:
   port: 8080
   servlet:

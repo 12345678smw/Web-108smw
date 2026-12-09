@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理后台 - 驰行租车</title>
+    <link rel="stylesheet" href="/css/common.css">
+    <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body class="admin">
+<aside class="admin-side">
+    <div class="admin-logo">
+        <span class="mark">🚗</span>
+        <span>驰行租车后台</span>
+    </div>
+    <div class="admin-nav-item active" data-page="dashboard"><span>📊</span><span>数据概览</span></div>
+    <div class="admin-nav-item" data-page="cars"><span>🚘</span><span>车辆管理</span></div>
+    <div class="admin-nav-item" data-page="categories"><span>🗂</span><span>分类管理</span></div>
+    <div class="admin-nav-item" data-page="banners"><span>🖼</span><span>轮播图管理</span></div>
+    <div class="admin-nav-item" data-page="orders"><span>🧾</span><span>订单管理</span></div>
+    <div class="admin-nav-item" data-page="users"><span>👥</span><span>用户管理</span></div>
+    <div class="admin-nav-item" data-page="reviews"><span>💬</span><span>评价管理</span></div>
+    <div class="admin-nav-item" data-page="logs"><span>📝</span><span>操作日志</span></div>
+    <div class="divider"></div>
+    <div class="foot">
+        <div class="admin-nav-item" onclick="location.href='/index.html'"><span>🏠</span><span>返回前台</span></div>
+        <div class="admin-nav-item" onclick="Admin.logout()"><span>🚪</span><span>退出登录</span></div>
+    </div>
+</aside>
+
+<main class="admin-main">
+    <div class="admin-top">
+        <h1 id="page-title">数据概览</h1>
+        <span class="who" id="admin-who">管理员</span>
+    </div>
+
+    <!-- 数据概览 -->
+    <section class="admin-section active" id="sec-dashboard">
+        <div class="stat-grid">
+            <div class="stat-card">
+                <div><div class="label">注册用户</div><div class="value" id="stat-users">-</div></div>
+                <div class="icon">👥</div>
+            </div>
+            <div class="stat-card">
+                <div><div class="label">车辆总数（可租）</div><div class="value" id="stat-cars">-</div></div>
+                <div class="icon">🚘</div>
+            </div>
+            <div class="stat-card">
+                <div><div class="label">订单总数（待支付）</div><div class="value" id="stat-orders">-</div></div>
+                <div class="icon">🧾</div>
+            </div>
+            <div class="stat-card">
+                <div><div class="label">已完成订单营收</div><div class="value" id="stat-revenue">-</div></div>
+                <div class="icon">💰</div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-head"><h2>近 7 天下单量</h2><span class="hint">按订单创建时间统计</span></div>
+            <div class="chart-bars" id="trend-chart"></div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-head"><h2>车型分类分布</h2><span class="hint">各分类下车辆数量</span></div>
+            <div id="cat-dist"></div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-head"><h2>最近订单</h2><span class="hint">最新 5 笔订单</span></div>
+            <div style="overflow-x:auto">
+                <table class="admin-table">
+                    <thead>
+                    <tr><th>订单号</th><th>车辆</th><th>用户</th><th>租期</th><th>金额</th><th>状态</th><th>下单时间</th></tr>
+                    </thead>
+                    <tbody id="recent-orders"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- 车辆管理 -->
+    <section class="admin-section" id="sec-cars">
+        <div class="toolbar">
+            <input class="input" id="car-keyword" placeholder="车辆名称 / 品牌 / 车牌号">
+            <select class="select" id="car-category-filter"><option value="">全部分类</option></select>
+            <select class="select" id="car-status-filter">
+                <option value="">全部状态</option>
+                <option value="1">可租</option>
+                <option value="2">已预定</option>
+                <option value="3">租赁中</option>
+                <option value="4">维护中</option>
+            </select>
+            <button class="btn btn-primary btn-sm" id="car-search">查询</button>
+            <div class="spacer"></div>
+            <button class="btn btn-primary btn-sm" id="car-add">+ 新增车辆</button>
+        </div>
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                <tr><th>图片</th><th>车辆名称</th><th>车牌号</th><th>分类</th><th>日租金</th><th>租赁次数</th><th>状态</th><th>操作</th></tr>
+                </thead>
+                <tbody id="car-tbody"></tbody>
+            </table>
+        </div>
+        <div class="pager" id="car-pager"></div>
+    </section>
+
+    <!-- 分类管理 -->
+    <section class="admin-section" id="sec-categories">
+        <div class="toolbar">
+            <div class="spacer"></div>
+            <button class="btn btn-primary btn-sm" id="category-add">+ 新增分类</button>
+        </div>
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                <tr><th>ID</th><th>分类名称</th><th>图标</th><th>排序</th><th>状态</th><th>操作</th></tr>
+                </thead>
+                <tbody id="category-tbody"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- 轮播图管理 -->
+    <section class="admin-section" id="sec-banners">
+        <div class="toolbar">
+            <div class="spacer"></div>
+            <button class="btn btn-primary btn-sm" id="banner-add">+ 新增轮播图</button>
+        </div>
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                <tr><th>预览</th><th>标题</th><th>跳转地址</th><th>排序</th><th>状态</th><th>操作</th></tr>
+                </thead>
+                <tbody id="banner-tbody"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- 订单管理 -->
+    <section class="admin-section" id="sec-orders">
+        <div class="toolbar">
+            <input class="input" id="order-keyword" placeholder="订单号 / 联系人 / 车辆 / 账号">
+            <select class="select" id="order-status-filter">
+                <option value="">全部状态</option>
+                <option value="0">待支付</option>
+                <option value="1">待取车</option>
+                <option value="2">租赁中</option>
+                <option value="3">已完成</option>
+                <option value="4">已取消</option>
+            </select>
+            <button class="btn btn-primary btn-sm" id="order-search">查询</button>
+        </div>
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                <tr><th>订单号</th><th>车辆</th><th>用户</th><th>租期</th><th>金额</th><th>状态</th><th>下单时间</th><th>操作</th></tr>
+                </thead>
+                <tbody id="order-tbody"></tbody>
+            </table>
+        </div>
+        <div class="pager" id="order-pager"></div>
+    </section>
+
+    <!-- 用户管理 -->
+    <section class="admin-section" id="sec-users">
+        <div class="toolbar">
+            <input class="input" id="user-keyword" placeholder="账号 / 昵称 / 手机号">
+            <select class="select" id="user-status-filter">
+                <option value="">全部状态</option>
+                <option value="1">正常</option>
+                <option value="0">已禁用</option>
+            </select>
+            <button class="btn btn-primary btn-sm" id="user-search">查询</button>
+        </div>
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                <tr><th>ID</th><th>账号</th><th>昵称</th><th>手机号</th><th>邮箱</th><th>状态</th><th>注册时间</th><th>操作</th></tr>
+                </thead>
+                <tbody id="user-tbody"></tbody>
+            </table>
+        </div>
+        <div class="pager" id="user-pager"></div>
+    </section>
+
+    <!-- 评价管理 -->
+    <section class="admin-section" id="sec-reviews">
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                <tr><th>ID</th><th>车辆</th><th>用户</th><th>评分</th><th>评价内容</th><th>评价时间</th><th>操作</th></tr>
+                </thead>
+                <tbody id="review-tbody"></tbody>
+            </table>
+        </div>
+        <div class="pager" id="review-pager"></div>
+    </section>
+
+    <!-- 操作日志 -->
+    <section class="admin-section" id="sec-logs">
+        <div class="toolbar">
+            <input class="input" id="log-module" placeholder="按模块筛选，如：车辆管理">
+            <button class="btn btn-primary btn-sm" id="log-search">查询</button>
+            <span class="txt-muted">由 AOP 切面自动记录管理端增删改操作</span>
+        </div>
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                <tr><th>ID</th><th>操作人</th><th>模块</th><th>操作</th><th>方式</th><th>IP</th><th>耗时</th><th>结果</th><th>时间</th></tr>
+                </thead>
+                <tbody id="log-tbody"></tbody>
+            </table>
+        </div>
+        <div class="pager" id="log-pager"></div>
+    </section>
+</main>
+
+<script src="/js/api.js"></script>
+<script src="/js/common.js"></script>
+<script src="/js/admin.js"></script>
+</body>
+</html>

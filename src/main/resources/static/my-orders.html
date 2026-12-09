@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的订单 - 驰行租车</title>
+    <link rel="stylesheet" href="/css/common.css">
+    <style>
+        .orders-layout {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 24px;
+            align-items: start;
+            padding: 30px 0 50px;
+        }
+
+        .profile-card {
+            background: #fff;
+            border-radius: var(--radius);
+            padding: 26px 22px;
+            box-shadow: var(--shadow-sm);
+            text-align: center;
+        }
+
+        .profile-card .avatar {
+            width: 68px;
+            height: 68px;
+            font-size: 26px;
+            margin: 0 auto 12px;
+        }
+
+        .profile-card h3 {
+            font-size: 18px;
+        }
+
+        .profile-card .username {
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 16px;
+        }
+
+        .profile-info {
+            text-align: left;
+            border-top: 1px dashed var(--line);
+            padding-top: 16px;
+            font-size: 13px;
+            color: #475569;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .profile-info span {
+            color: var(--muted);
+            display: inline-block;
+            width: 56px;
+        }
+
+        .order-tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .order-tab {
+            padding: 8px 18px;
+            border-radius: 999px;
+            background: #fff;
+            border: 1px solid var(--line);
+            color: var(--muted);
+            font-size: 14px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .order-tab.active {
+            background: var(--brand);
+            border-color: var(--brand);
+            color: #fff;
+        }
+
+        .order-card {
+            background: #fff;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 18px;
+            overflow: hidden;
+        }
+
+        .order-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 14px 20px;
+            background: #f8fafc;
+            font-size: 13px;
+            color: var(--muted);
+            flex-wrap: wrap;
+        }
+
+        .order-body {
+            display: flex;
+            gap: 18px;
+            padding: 18px 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .order-body img {
+            width: 132px;
+            height: 88px;
+            border-radius: 12px;
+            object-fit: cover;
+            background: var(--bg);
+        }
+
+        .order-info {
+            flex: 1;
+            min-width: 220px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .order-info h3 {
+            font-size: 16px;
+        }
+
+        .order-info .meta {
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .order-amount {
+            text-align: right;
+            min-width: 120px;
+        }
+
+        .order-amount strong {
+            color: var(--danger);
+            font-size: 21px;
+        }
+
+        .order-amount span {
+            display: block;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .order-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            padding: 0 20px 18px;
+            flex-wrap: wrap;
+        }
+
+        .stars-picker {
+            display: flex;
+            gap: 6px;
+            font-size: 26px;
+            color: #d7dce5;
+            cursor: pointer;
+            margin-bottom: 12px;
+        }
+
+        .stars-picker span.active {
+            color: #f59e0b;
+        }
+
+        @media (max-width: 880px) {
+            .orders-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div id="site-header"></div>
+
+<div class="container">
+    <div class="orders-layout">
+        <aside class="profile-card">
+            <span class="avatar" id="profile-avatar">?</span>
+            <h3 id="profile-nickname">加载中...</h3>
+            <div class="username" id="profile-username">-</div>
+            <div class="profile-info">
+                <div><span>手机号</span><b id="profile-phone">-</b></div>
+                <div><span>邮箱</span><b id="profile-email">-</b></div>
+                <div><span>注册时间</span><b id="profile-time">-</b></div>
+            </div>
+            <button class="btn btn-ghost btn-block btn-sm" style="margin-top:16px" id="edit-profile">编辑资料</button>
+        </aside>
+
+        <main>
+            <div class="section-head" style="margin-bottom:16px">
+                <div>
+                    <h2 style="font-size:22px">我的订单</h2>
+                    <p>查看订单状态、完成支付与评价</p>
+                </div>
+            </div>
+
+            <div class="order-tabs" id="order-tabs">
+                <span class="order-tab active" data-status="">全部</span>
+                <span class="order-tab" data-status="0">待支付</span>
+                <span class="order-tab" data-status="1">待取车</span>
+                <span class="order-tab" data-status="2">租赁中</span>
+                <span class="order-tab" data-status="3">已完成</span>
+                <span class="order-tab" data-status="4">已取消</span>
+            </div>
+
+            <div id="order-list">
+                <div class="empty">正在加载订单...</div>
+            </div>
+            <div class="pager" id="pager"></div>
+        </main>
+    </div>
+</div>
+
+<footer id="site-footer"></footer>
+
+<script src="/js/api.js"></script>
+<script src="/js/common.js"></script>
+<script src="/js/my-orders.js"></script>
+</body>
+</html>

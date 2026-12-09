@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>车辆详情 - 驰行租车</title>
+    <link rel="stylesheet" href="/css/common.css">
+    <style>
+        .crumb {
+            padding: 22px 0 4px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .crumb a:hover {
+            color: var(--brand);
+        }
+
+        .detail-layout {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 26px;
+            align-items: start;
+            padding-bottom: 50px;
+        }
+
+        .detail-main {
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+
+        .detail-hero {
+            background: #fff;
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .detail-hero img {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            object-fit: cover;
+        }
+
+        .detail-info {
+            padding: 22px 24px;
+        }
+
+        .detail-info h1 {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .detail-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 14px 0 4px;
+        }
+
+        .params {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 14px;
+            padding: 24px;
+        }
+
+        .param {
+            padding: 14px;
+            border-radius: 12px;
+            background: var(--bg);
+        }
+
+        .param span {
+            display: block;
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 4px;
+        }
+
+        .param strong {
+            font-size: 15px;
+        }
+
+        .card-title {
+            padding: 18px 24px;
+            border-bottom: 1px solid var(--line);
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .desc {
+            padding: 20px 24px;
+            color: #475569;
+            font-size: 14px;
+        }
+
+        .review-list {
+            padding: 8px 24px 22px;
+        }
+
+        .review {
+            display: flex;
+            gap: 12px;
+            padding: 16px 0;
+            border-bottom: 1px dashed var(--line);
+        }
+
+        .review:last-child {
+            border-bottom: none;
+        }
+
+        .review-head {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 4px;
+        }
+
+        .review-head strong {
+            font-size: 14px;
+        }
+
+        .review-date {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .stars {
+            color: #f59e0b;
+            font-size: 13px;
+        }
+
+        .booking {
+            position: sticky;
+            top: 90px;
+            background: #fff;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 24px;
+        }
+
+        .booking-price {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .booking-price strong {
+            font-size: 32px;
+            color: var(--danger);
+        }
+
+        .booking-price span {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .summary {
+            margin: 16px 0;
+            padding: 14px;
+            border-radius: 12px;
+            background: var(--brand-light);
+            font-size: 14px;
+            color: #1e40af;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .summary .row {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        @media (max-width: 900px) {
+            .detail-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .booking {
+                position: static;
+            }
+        }
+    </style>
+</head>
+<body>
+<div id="site-header"></div>
+
+<div class="container">
+    <div class="crumb"><a href="/index.html">首页</a> / <a href="/cars.html">租车</a> / <span id="crumb-name">车辆详情</span></div>
+
+    <div class="detail-layout">
+        <div class="detail-main">
+            <div class="detail-hero">
+                <img id="car-cover" src="/img/car1.svg" alt="车辆图片">
+                <div class="detail-info">
+                    <h1 id="car-name">加载中...</h1>
+                    <div class="detail-tags" id="car-tags"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">车辆参数</div>
+                <div class="params" id="car-params"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">车辆介绍</div>
+                <div class="desc" id="car-desc">-</div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">用户评价 <span id="review-count" style="color:var(--muted);font-size:14px;font-weight:400"></span></div>
+                <div class="review-list" id="review-list"></div>
+            </div>
+        </div>
+
+        <aside class="booking">
+            <div class="booking-price">
+                <strong id="booking-price">¥--</strong><span>/天 · 押金 <span id="booking-deposit">--</span></span>
+            </div>
+
+            <div class="field" style="margin-top:16px">
+                <label>取车日期</label>
+                <input class="input" type="date" id="start-date">
+            </div>
+            <div class="field">
+                <label>还车日期</label>
+                <input class="input" type="date" id="end-date">
+            </div>
+            <div class="summary" id="price-summary">
+                <div class="row"><span>租赁天数</span><span id="sum-days">1 天</span></div>
+                <div class="row"><span>租金合计</span><span id="sum-rent">¥0.00</span></div>
+                <div class="row"><span>押金（可退）</span><span id="sum-deposit">¥0.00</span></div>
+            </div>
+            <div class="field">
+                <label>联系人</label>
+                <input class="input" id="contact-name" placeholder="请输入取车人姓名">
+            </div>
+            <div class="field">
+                <label>联系电话</label>
+                <input class="input" id="contact-phone" placeholder="11 位手机号" maxlength="11">
+            </div>
+            <div class="field">
+                <label>备注（选填）</label>
+                <textarea class="textarea" id="remark" placeholder="例如：需要满电交付 / 送车上门"></textarea>
+            </div>
+            <button class="btn btn-primary btn-block" id="submit-btn">立即预订</button>
+            <p style="margin-top:12px;color:var(--muted);font-size:12px;text-align:center">下单后请在“我的订单”中完成支付</p>
+        </aside>
+    </div>
+</div>
+
+<footer id="site-footer"></footer>
+
+<script src="/js/api.js"></script>
+<script src="/js/common.js"></script>
+<script src="/js/car-detail.js"></script>
+</body>
+</html>

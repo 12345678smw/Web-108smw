@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>车辆列表 - 驰行租车</title>
+    <link rel="stylesheet" href="/css/common.css">
+    <style>
+        .page-head {
+            padding: 34px 0 10px;
+        }
+
+        .page-head h1 {
+            font-size: 28px;
+            margin-bottom: 6px;
+        }
+
+        .page-head p {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .filter-panel {
+            margin: 22px 0 26px;
+            padding: 20px 22px;
+            background: #fff;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .filter-line {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .filter-line .label {
+            font-size: 13px;
+            color: var(--muted);
+            min-width: 60px;
+        }
+
+        .chip {
+            padding: 6px 16px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            background: #fff;
+            font-size: 13px;
+            color: var(--muted);
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .chip:hover,
+        .chip.active {
+            background: var(--brand);
+            border-color: var(--brand);
+            color: #fff;
+        }
+
+        .filter-line .input,
+        .filter-line .select {
+            width: auto;
+            min-width: 150px;
+        }
+
+        .result-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        @media (max-width: 720px) {
+            .filter-line .input,
+            .filter-line .select {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+<div id="site-header"></div>
+
+<div class="container">
+    <div class="page-head">
+        <h1>全部车辆</h1>
+        <p>支持按车型、价格与关键词筛选，点击车辆查看详情并在线下单</p>
+    </div>
+
+    <div class="filter-panel">
+        <div class="filter-line">
+            <span class="label">关键词</span>
+            <input class="input" id="keyword" placeholder="车辆名称 / 品牌 / 车牌号">
+            <select class="select" id="price-select">
+                <option value="">全部价格</option>
+                <option value="0-200">200 元以下 / 天</option>
+                <option value="200-300">200 - 300 元 / 天</option>
+                <option value="300-500">300 - 500 元 / 天</option>
+                <option value="500-9999">500 元以上 / 天</option>
+            </select>
+            <select class="select" id="sort-select">
+                <option value="default">默认排序</option>
+                <option value="hot">最热门</option>
+                <option value="priceAsc">价格从低到高</option>
+                <option value="priceDesc">价格从高到低</option>
+                <option value="new">最新上架</option>
+            </select>
+            <button class="btn btn-primary btn-sm" id="search-btn">筛选</button>
+            <button class="btn btn-ghost btn-sm" id="reset-btn">重置</button>
+        </div>
+        <div class="filter-line" id="category-line">
+            <span class="label">车型</span>
+            <span class="chip active" data-id="">全部</span>
+        </div>
+    </div>
+
+    <div class="result-bar">
+        <span id="result-text">正在加载...</span>
+        <span id="date-text"></span>
+    </div>
+
+    <div class="car-grid" id="car-list">
+        <div class="empty">正在加载车辆...</div>
+    </div>
+    <div class="pager" id="pager"></div>
+</div>
+
+<footer id="site-footer"></footer>
+
+<script src="/js/api.js"></script>
+<script src="/js/common.js"></script>
+<script src="/js/cars.js"></script>
+</body>
+</html>

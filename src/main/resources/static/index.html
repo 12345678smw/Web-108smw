@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>驰行租车 - 汽车租赁管理系统</title>
+    <link rel="stylesheet" href="/css/common.css">
+    <style>
+        .hero {
+            position: relative;
+            height: 440px;
+            overflow: hidden;
+            background: #0b1b34;
+        }
+
+        .hero-slide {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transition: opacity .8s ease;
+        }
+
+        .hero-slide.active {
+            opacity: 1;
+        }
+
+        .hero-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .hero-slide::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, rgba(7, 17, 34, .78) 0%, rgba(7, 17, 34, .35) 55%, rgba(7, 17, 34, 0) 100%);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            color: #fff;
+            gap: 14px;
+        }
+
+        .hero-tag {
+            display: inline-block;
+            width: fit-content;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .16);
+            border: 1px solid rgba(255, 255, 255, .28);
+            font-size: 13px;
+            letter-spacing: 2px;
+        }
+
+        .hero-content h1 {
+            font-size: 44px;
+            line-height: 1.25;
+            letter-spacing: 1px;
+        }
+
+        .hero-content p {
+            color: #dbe4f3;
+            font-size: 15px;
+            max-width: 520px;
+        }
+
+        .hero-dots {
+            position: absolute;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+            z-index: 3;
+        }
+
+        .hero-dots span {
+            width: 26px;
+            height: 5px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .45);
+            cursor: pointer;
+            transition: .3s;
+        }
+
+        .hero-dots span.active {
+            background: #fff;
+            width: 40px;
+        }
+
+        .search-card {
+            position: relative;
+            margin-top: -52px;
+            z-index: 5;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr) auto;
+            gap: 16px;
+            padding: 22px;
+            background: #fff;
+            border-radius: 18px;
+            box-shadow: var(--shadow);
+        }
+
+        .search-card .field {
+            margin: 0;
+        }
+
+        .search-card .btn {
+            align-self: center;
+            height: 46px;
+            padding: 0 30px;
+        }
+
+        .cat-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 26px;
+        }
+
+        .cat-chip {
+            padding: 8px 20px;
+            border-radius: 999px;
+            background: #fff;
+            border: 1px solid var(--line);
+            font-size: 14px;
+            color: var(--muted);
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .cat-chip:hover,
+        .cat-chip.active {
+            background: var(--brand);
+            border-color: var(--brand);
+            color: #fff;
+        }
+
+        .features {
+            background: #fff;
+            border-top: 1px solid var(--line);
+            border-bottom: 1px solid var(--line);
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 20px;
+        }
+
+        .feature {
+            padding: 24px;
+            border-radius: var(--radius);
+            background: var(--bg);
+        }
+
+        .feature .icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 13px;
+            display: grid;
+            place-items: center;
+            background: var(--brand-light);
+            font-size: 22px;
+            margin-bottom: 12px;
+        }
+
+        .feature h3 {
+            font-size: 16px;
+            margin-bottom: 6px;
+        }
+
+        .feature p {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        @media (max-width: 860px) {
+            .hero {
+                height: 360px;
+            }
+
+            .hero-content h1 {
+                font-size: 30px;
+            }
+
+            .search-card {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div id="site-header"></div>
+
+<section class="hero">
+    <div id="hero-slider"></div>
+    <div class="hero-dots" id="hero-dots"></div>
+    <div class="container hero-content">
+        <span class="hero-tag">专业 · 便捷 · 安心</span>
+        <h1>随时随地<br>租一辆好车出发</h1>
+        <p>覆盖轿车、SUV、商务 MPV 与新能源车型，线上选车、在线下单、门店取还，让每一次出行都轻松自在。</p>
+        <div>
+            <a class="btn btn-primary" href="/cars.html">立即选车</a>
+            <a class="btn btn-ghost" style="background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.35)"
+               href="#hot">热门车型</a>
+        </div>
+    </div>
+</section>
+
+<div class="container">
+    <form class="search-card" id="search-form">
+        <div class="field">
+            <label>取车日期</label>
+            <input class="input" type="date" id="start-date" required>
+        </div>
+        <div class="field">
+            <label>还车日期</label>
+            <input class="input" type="date" id="end-date" required>
+        </div>
+        <div class="field">
+            <label>车型分类</label>
+            <select class="select" id="category-select">
+                <option value="">全部车型</option>
+            </select>
+        </div>
+        <button class="btn btn-primary" type="submit">查询车辆</button>
+    </form>
+</div>
+
+<section class="section" id="hot">
+    <div class="container">
+        <div class="section-head">
+            <div>
+                <h2>热门车型</h2>
+                <p>按累计租赁次数排序，品质与口碑之选</p>
+            </div>
+            <a class="btn btn-ghost btn-sm" href="/cars.html">查看全部 →</a>
+        </div>
+        <div class="cat-row" id="cat-row"></div>
+        <div class="car-grid" id="hot-cars">
+            <div class="empty">正在加载车辆...</div>
+        </div>
+    </div>
+</section>
+
+<section class="section features">
+    <div class="container">
+        <div class="section-head">
+            <div>
+                <h2>为什么选择驰行租车</h2>
+                <p>从选车到还车，全流程线上化管理</p>
+            </div>
+        </div>
+        <div class="feature-grid">
+            <div class="feature">
+                <div class="icon">🚘</div>
+                <h3>车况透明</h3>
+                <p>每台车辆登记里程、车况与年款，详情页一目了然。</p>
+            </div>
+            <div class="feature">
+                <div class="icon">⚡</div>
+                <h3>在线下单</h3>
+                <p>选择日期即可实时计算租金，下单、支付、取消全在线完成。</p>
+            </div>
+            <div class="feature">
+                <div class="icon">🛡</div>
+                <h3>押金保障</h3>
+                <p>订单完成后押金原路退还，评价体系保障服务质量。</p>
+            </div>
+            <div class="feature">
+                <div class="icon">🕑</div>
+                <h3>灵活取还</h3>
+                <p>支持提前预订与临时取消，取车还车由门店确认，流程清晰。</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer id="site-footer"></footer>
+
+<script src="/js/api.js"></script>
+<script src="/js/common.js"></script>
+<script src="/js/index.js"></script>
+</body>
+</html>

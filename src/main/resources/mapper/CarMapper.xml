@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.rentcar.mapper.CarMapper">
+
+    <sql id="carColumns">
+        c.id, c.category_id, c.car_name, c.brand, c.model, c.plate_number, c.cover_image,
+        c.seats, c.gearbox, c.fuel_type, c.daily_price, c.deposit, c.status, c.mileage,
+        c.description, c.rent_count, c.create_time, c.update_time,
+        cc.name AS category_name,
+        IFNULL((SELECT ROUND(AVG(r.rating), 1) FROM review r WHERE r.car_id = c.id), 0) AS avg_score,
+        (SELECT COUNT(*) FROM review r WHERE r.car_id = c.id) AS review_count
+    </sql>
+
+    <select id="selectCarPage" resultType="com.rentcar.vo.CarVO">
+        SELECT
+        <include refid="carColumns"/>
+        FROM car c
+        LEFT JOIN car_category cc ON c.category_id = cc.id
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (c.car_name LIKE CONCAT('%', #{keyword}, '%')
+                OR c.brand LIKE CONCAT('%', #{keyword}, '%')
+                OR c.plate_number LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="categoryId != null">
+                AND c.category_id = #{categoryId}
+            </if>
+            <if test="minPrice != null">
+                AND c.daily_price &gt;= #{minPrice}
+            </if>
+            <if test="maxPrice != null">
+                AND c.daily_price &lt;= #{maxPrice}
+            </if>
+            <if test="status != null">
+                AND c.status = #{status}
+            </if>
+        </where>
+        <choose>
+            <when test="sort == 'priceAsc'">ORDER BY c.daily_price ASC</when>
+            <when test="sort == 'priceDesc'">ORDER BY c.daily_price DESC</when>
+            <when test="sort == 'hot'">ORDER BY c.rent_count DESC</when>
+            <when test="sort == 'new'">ORDER BY c.create_time DESC</when>
+            <otherwise>ORDER BY c.id ASC</otherwise>
+        </choose>
+    </select>
+
+    <select id="selectHotCars" resultType="com.rentcar.vo.CarVO">
+        SELECT
+        <include refid="carColumns"/>
+        FROM car c
+        LEFT JOIN car_category cc ON c.category_id = cc.id
+        WHERE c.status = 1
+        ORDER BY c.rent_count DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectCarDetail" resultType="com.rentcar.vo.CarVO">
+        SELECT
+        <include refid="carColumns"/>
+        FROM car c
+        LEFT JOIN car_category cc ON c.category_id = cc.id
+        WHERE c.id = #{id}
+    </select>
+
+</mapper>

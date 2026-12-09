@@ -1,0 +1,179 @@
+# 驰行汽车租赁管理系统
+
+《Web架构技术》课程大作业 —— 基于 Spring Boot + MyBatis-Plus + MySQL + Redis 的汽车租赁管理系统，
+包含 **前台租车网站** 与 **后台管理端**，前后台数据完全打通。
+
+- 前台页面：AI 辅助生成的原生 HTML + CSS + JavaScript 静态页面，随 Spring Boot 一起启动，无需 Node 构建
+- 后台管理：车辆、车型分类、轮播图、租赁订单、注册用户、车辆评价、操作日志、数据统计
+- 仓库地址：<https://gitee.com/bushanxuexidexiaoshen/shenmingwei0108>
+
+## 一、技术栈
+
+| 层次 | 技术 |
+| --- | --- |
+| 开发语言 | Java 8+（编译目标 1.8，实测 JDK 17 运行） |
+| 后端框架 | Spring Boot 2.7.18、Spring MVC |
+| 持久层 | MyBatis 3.5、MyBatis-Plus 3.5.3.2（分页插件、BaseMapper、XML 关联查询） |
+| 数据库 | MySQL 8/9（库名 `car_rental_db`，7 张表） |
+| 缓存 | Redis（登录令牌、车辆详情、轮播图列表） |
+| 接口文档 | springdoc-openapi 1.7.0（Swagger UI） |
+| 其他 | Lombok、Hibernate Validator、AOP 操作日志、BCrypt 密码加密、HikariCP |
+| 前端 | 原生 HTML5 + CSS3 + ES6（fetch 封装），响应式布局 |
+
+## 二、功能清单
+
+### 前台（AI 辅助生成的页面）
+
+| 页面 | 功能 |
+| --- | --- |
+| 首页 `index.html` | 轮播图自动播放、车型分类筛选、热门车辆推荐、租期搜索 |
+| 租车列表 `cars.html` | 关键词搜索、车型分类、价格区间、排序、分页 |
+| 车辆详情 `car-detail.html` | 车辆参数、租赁价格实时计算、用户评价列表、提交订单 |
+| 登录注册 `login.html` | 登录 / 注册切换、表单校验、演示账号提示 |
+| 我的订单 `my-orders.html` | 个人资料查看与修改、订单状态筛选、支付、取消、还车后评价 |
+
+### 后台管理 `admin/index.html`
+
+- **数据概览**：用户数、车辆数、订单数、总营收、近 7 日订单趋势、车型占比、最新订单
+- **车辆管理**：分页查询、新增、编辑、上下架（可租/已预定/租赁中/维护中）、删除、封面图上传
+- **车型分类**：新增、编辑、删除、排序、图标
+- **轮播图管理**：新增、编辑、启用/禁用、排序、图片上传
+- **订单管理**：分页查询、状态筛选、关键字搜索、订单详情、确认取车、确认还车、取消订单
+- **用户管理**：分页查询、启用/禁用账号
+- **评价管理**：评价分页、删除违规评价
+- **操作日志**：AOP 自动记录的登录、下单、支付、取还车等关键操作日志
+
+## 三、数据库设计（7 张表）
+
+| 表名 | 说明 | 核心字段 |
+| --- | --- | --- |
+| `sys_user` | 用户表 | id、username、password（BCrypt）、nickname、phone、email、role（admin/user）、status |
+| `banner` | 轮播图表 | id、title、image_url、link_url、sort、status |
+| `car_category` | 车型分类表 | id、name、icon、sort |
+| `car` | 车辆表 | id、category_id、car_name、brand、plate_number、cover_image、seats、gearbox、fuel_type、daily_price、deposit、status、rent_count |
+| `rental_order` | 租赁订单表 | id、order_no、user_id、car_id、start_date、end_date、days、daily_price、total_amount、status、contact_name、contact_phone |
+| `review` | 车辆评价表 | id、order_id（唯一）、user_id、car_id、rating、content |
+| `operation_log` | 操作日志表 | id、user_id、username、module、operation、method、params、ip、create_time |
+
+- 订单状态：`0 待支付 / 1 待取车 / 2 租赁中 / 3 已完成 / 4 已取消`
+- 车辆状态：`1 可租 / 2 已预定 / 3 租赁中 / 4 维护中`
+- 建库建表与种子数据脚本：[sql/car_rental_db.sql](sql/car_rental_db.sql)
+
+## 四、项目结构
+
+```
+rent-108
+├── pom.xml
+├── sql/car_rental_db.sql                 # 建库、建表、初始化数据
+└── src/main
+    ├── java/com/rentcar
+    │   ├── CarRentalApplication.java     # 启动类
+    │   ├── annotation/OpLog.java         # 操作日志注解
+    │   ├── aspect/OperationLogAspect.java# 日志切面
+    │   ├── common/                       # Result、PageResult、全局异常、UserContext、缓存常量
+    │   ├── config/                       # MyBatis-Plus、跨域拦截器、Swagger、Jackson、BCrypt
+    │   ├── controller/                   # 前台接口 + admin 子包后台接口
+    │   ├── dto/ vo/ entity/              # 参数校验对象、视图对象、数据库实体
+    │   ├── mapper/                       # MyBatis-Plus Mapper
+    │   └── service/                      # 业务层
+    └── resources
+        ├── application.yml
+        ├── logback-spring.xml
+        ├── mapper/*.xml                  # 关联查询、分页 SQL
+        └── static/                       # 前台 + 后台静态页面（css/js/img）
+```
+
+## 五、启动步骤
+
+1. 建库并导入数据（会重建 `car_rental_db`）
+
+   ```bash
+   mysql -uroot -p --default-character-set=utf8mb4 < sql/car_rental_db.sql
+   ```
+
+2. 修改 `src/main/resources/application.yml` 中的数据源账号密码（默认 `root/root`）与 Redis 地址（默认 `127.0.0.1:6379`）。
+
+3. 启动 Redis 与 MySQL 服务后启动项目
+
+   ```bash
+   mvn spring-boot:run
+   # 或 mvn clean package -DskipTests 后 java -jar target/car-rental-1.0.0.jar
+   ```
+
+4. 访问地址
+
+   | 入口 | 地址 |
+   | --- | --- |
+   | 前台首页 | <http://localhost:8080/index.html> |
+   | 管理后台 | <http://localhost:8080/admin/index.html> |
+   | 接口文档 Swagger | <http://localhost:8080/swagger-ui.html> |
+   | OpenAPI JSON | <http://localhost:8080/v3/api-docs> |
+
+5. 演示账号（密码均为 `123456`）
+
+   | 角色 | 账号 |
+   | --- | --- |
+   | 管理员 | `admin` |
+   | 普通用户 | `zhangsan`、`lisi` |
+
+## 六、主要接口
+
+| 模块 | 方法 | 地址 | 说明 |
+| --- | --- | --- | --- |
+| 认证 | POST | `/api/auth/register` | 注册（`@Valid` 校验用户名/密码/手机号） |
+| 认证 | POST | `/api/auth/login` | 登录，返回 Redis token |
+| 认证 | POST | `/api/auth/logout` | 退出登录，删除 token |
+| 门户 | GET | `/api/banners` | 轮播图列表（Redis 缓存） |
+| 门户 | GET | `/api/categories` | 车型分类 |
+| 门户 | GET | `/api/cars/page` | 车辆分页（关键词/分类/价格/排序） |
+| 门户 | GET | `/api/cars/hot` | 热门车辆 |
+| 门户 | GET | `/api/cars/{id}` | 车辆详情（Redis 缓存，含评分） |
+| 门户 | GET | `/api/cars/{id}/reviews` | 车辆评价列表 |
+| 用户 | GET/PUT | `/api/user/profile` | 查看 / 修改个人资料 |
+| 订单 | POST | `/api/user/orders` | 提交订单（租期、联系人校验，防日期冲突） |
+| 订单 | GET | `/api/user/orders/page` | 我的订单分页 |
+| 订单 | PUT | `/api/user/orders/{id}/pay` | 支付订单 |
+| 订单 | PUT | `/api/user/orders/{id}/cancel` | 取消订单 |
+| 评价 | POST | `/api/user/reviews` | 提交评价（仅已完成订单，一单一评） |
+| 后台 | GET | `/api/admin/stats/overview` | 数据概览统计 |
+| 后台 | GET | `/api/admin/cars/page` | 车辆分页（后台） |
+| 后台 | POST/PUT/DELETE | `/api/admin/cars`、`/api/admin/cars/{id}`、`/api/admin/cars/{id}/status` | 车辆增删改与状态维护 |
+| 后台 | GET/POST/PUT/DELETE | `/api/admin/categories`、`/api/admin/categories/{id}` | 车型分类管理 |
+| 后台 | GET/POST/PUT/DELETE | `/api/admin/banners`、`/api/admin/banners/{id}` | 轮播图管理 |
+| 后台 | GET | `/api/admin/orders/page` | 订单分页 |
+| 后台 | PUT | `/api/admin/orders/{id}/pickup`、`/return`、`/cancel` | 取车 / 还车 / 取消 |
+| 后台 | GET/PUT | `/api/admin/users/page`、`/api/admin/users/{id}/status` | 用户管理 |
+| 后台 | GET/DELETE | `/api/admin/reviews/page`、`/api/admin/reviews/{id}` | 评价管理 |
+| 后台 | GET | `/api/admin/logs/page` | 操作日志分页 |
+| 后台 | POST | `/api/admin/upload` | 图片上传 |
+
+统一返回结构：
+
+```json
+{
+  "code": 200,
+  "msg": "操作成功",
+  "data": {},
+  "timestamp": 1796971200000
+}
+```
+
+登录成功后，后续请求在请求头携带 `token`；后台接口还要求账号角色为 `admin`。
+
+## 七、关键实现说明
+
+- **统一返回与分页**：`Result<T>`、`PageResult<T>` 统一包装所有接口返回值。
+- **参数校验**：DTO / 实体上使用 `@NotBlank`、`@NotNull`、`@Pattern`、`@FutureOrPresent`、`@Min/@Max` 等注解，配合 `@Valid` 生效。
+- **全局异常**：`GlobalExceptionHandler` 统一处理参数校验失败、业务异常、请求方式错误与系统异常，并写日志。
+- **日志记录**：`logback-spring.xml` 输出控制台与 `logs/car-rental.log`；`@OpLog` + AOP 将关键业务操作写入 `operation_log` 表。
+- **Redis**：登录令牌 `rc:token:{token}`（JSON 用户信息，120 分钟滑动续期）、车辆详情 `rc:car:detail:{id}`（30 分钟，订单/评价变更时主动失效）、轮播图 `rc:banner:list`。
+- **跨域**：`WebMvcConfig` 统一配置 CORS，允许前后端分离部署时跨域访问。
+- **登录拦截**：`LoginInterceptor` 拦截 `/api/admin/**`、`/api/user/**`，解析 token 写入 `UserContext`（ThreadLocal），后台接口校验管理员角色。
+- **数据一致性**：下单/取车/还车/取消同步维护车辆状态与租赁次数，并清理车辆详情缓存，保证前后台看到的数据一致。
+
+## 八、常见问题
+
+1. **数据库连接失败**：确认 MySQL 已启动，`application.yml` 中用户名密码与本机一致。
+2. **登录提示 Redis 连接失败**：启动 Redis 服务（默认 `127.0.0.1:6379`，无密码）。
+3. **8080 端口占用**：修改 `application.yml` 中 `server.port`。
+4. **中文乱码**：导入 SQL 时加 `--default-character-set=utf8mb4`。

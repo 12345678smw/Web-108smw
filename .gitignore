@@ -1,0 +1,11 @@
+target/
+!.mvn/wrapper/maven-wrapper.jar
+.idea/
+*.iml
+.vscode/
+logs/
+uploads/
+docs_src/
+*.log
+.DS_Store
+Thumbs.db

@@ -177,3 +177,23 @@ rent-108
 2. **登录提示 Redis 连接失败**：启动 Redis 服务（默认 `127.0.0.1:6379`，无密码）。
 3. **8080 端口占用**：修改 `application.yml` 中 `server.port`。
 4. **中文乱码**：导入 SQL 时加 `--default-character-set=utf8mb4`。
+
+## 九、图片来源与许可
+
+系统内车辆封面与首页轮播图均取自 Wikimedia Commons 的实拍照片，许可为 CC0 / 公有领域 / CC BY / CC BY-SA，可免费用于学习与展示。
+图片文件位于 `src/main/resources/static/img/cars`、`src/main/resources/static/img/banners`，已按页面比例裁剪压缩（车辆 1280×800，轮播 1920×600）。
+
+| 图片文件 | 对应内容 | 原始文件（Wikimedia Commons） | 作者 | 许可 |
+| --- | --- | --- | --- | --- |
+| car1.jpg | 大众朗逸（Lavida III facelift） | [Volkswagen Lavida III facelift 001.jpg](https://commons.wikimedia.org/wiki/File:Volkswagen_Lavida_III_facelift_001.jpg) | JustAnotherCarDesigner | CC0 |
+| car2.jpg | 2023 款本田 CR-V EX-L AWD | [2023 Honda CR-V EX-L AWD, front right, 11-13-2022.jpg](https://commons.wikimedia.org/wiki/File:2023_Honda_CR-V_EX-L_AWD,_front_right,_11-13-2022.jpg) | MercurySable99 | CC BY-SA 4.0 |
+| car3.jpg | 别克 GL8 ES | [BUICK GL8 ES (124).jpg](https://commons.wikimedia.org/wiki/File:BUICK_GL8_ES_(124).jpg) | Dinkun Chen | CC BY-SA 4.0 |
+| car4.jpg | 特斯拉 Model 3（2024 款） | [2024 Tesla Model 3.jpg](https://commons.wikimedia.org/wiki/File:2024_Tesla_Model_3.jpg) | Lcaa9 | CC BY 4.0 |
+| car5.jpg | 比亚迪 汉 EV | [BYD Han EV 009.jpg](https://commons.wikimedia.org/wiki/File:BYD_Han_EV_009.jpg) | Jengtingchen | CC BY-SA 4.0 |
+| car6.jpg | 丰田凯美瑞（XV70） | [Toyota Camry (XV70) IMG 9081.jpg](https://commons.wikimedia.org/wiki/File:Toyota_Camry_(XV70)_IMG_9081.jpg) | Alexander-93 | CC BY-SA 4.0 |
+| car7.jpg | 宝马 430i 敞篷（G23 M Sport） | [2022 BMW 4-Series 430i Convertible M Sport.jpg](https://commons.wikimedia.org/wiki/File:2022_BMW_4-Series_430i_Convertible_M_Sport.jpg) | Chanokchon | CC BY-SA 4.0 |
+| car8.jpg | 理想 L7 | [Li Auto L7 001.jpg](https://commons.wikimedia.org/wiki/File:Li_Auto_L7_001.jpg) | JustAnotherCarDesigner | CC BY-SA 4.0 |
+| banner1.jpg | 自驾出行（山区公路日落实拍） | [Driving Going-to-the-Sun Road at Sunset (50047388238).jpg](https://commons.wikimedia.org/wiki/File:Driving_Going-to-the-Sun_Road_at_Sunset_(50047388238).jpg) | GlacierNPS | Public domain |
+| banner2.jpg | 租赁车辆实拍 | [Rental Car (873153243).jpg](https://commons.wikimedia.org/wiki/File:Rental_Car_(873153243).jpg) | Matt Davis | CC BY-SA 2.0 |
+| banner3.jpg | 机场租车停车场 | [Aeroporto di Firenze - Parking lot for rental cars.jpg](https://commons.wikimedia.org/wiki/File:Aeroporto_di_Firenze_-_Parking_lot_for_rental_cars.jpg) | User:Mattes | Public domain |
+

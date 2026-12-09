@@ -11,7 +11,7 @@ function renderCarCards(cars) {
         return '' +
             '<a class="car-card" href="/car-detail.html?id=' + car.id + '">' +
                 '<div class="car-cover">' +
-                    '<img src="' + (car.coverImage || '/img/car1.svg') + '" alt="' + UI.escape(car.carName) + '">' +
+                    '<img src="' + (car.coverImage || '/img/cars/car1.jpg') + '" alt="' + UI.escape(car.carName) + '">' +
                     '<span class="car-status">' + (car.status === 1 ? '可租' : '已预定') + '</span>' +
                 '</div>' +
                 '<div class="car-body">' +
@@ -37,7 +37,7 @@ async function loadBanners() {
         const slider = document.getElementById('hero-slider');
         const dots = document.getElementById('hero-dots');
         if (!banners.length) {
-            slider.innerHTML = '<div class="hero-slide active"><img src="/img/banner1.svg" alt=""></div>';
+            slider.innerHTML = '<div class="hero-slide active"><img src="/img/banners/banner1.jpg" alt=""></div>';
             return;
         }
         slider.innerHTML = banners.map((item, index) =>

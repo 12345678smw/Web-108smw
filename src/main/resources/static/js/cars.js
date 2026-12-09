@@ -21,7 +21,7 @@ function cardHtml(car) {
     return '' +
         '<a class="car-card" href="/car-detail.html?' + query.toString() + '">' +
             '<div class="car-cover">' +
-                '<img src="' + (car.coverImage || '/img/car1.svg') + '" alt="' + UI.escape(car.carName) + '">' +
+                '<img src="' + (car.coverImage || '/img/cars/car1.jpg') + '" alt="' + UI.escape(car.carName) + '">' +
                 '<span class="car-status">' + statusText + '</span>' +
             '</div>' +
             '<div class="car-body">' +

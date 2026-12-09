@@ -156,9 +156,9 @@ INSERT INTO sys_user (id, username, password, nickname, phone, email, id_card, r
 
 -- 轮播图
 INSERT INTO banner (id, title, image_url, link_url, sort, status) VALUES
-(1, '新车上市 低至 8 折', '/img/banner1.svg', '/cars.html', 1, 1),
-(2, '新能源专场 免押金租车', '/img/banner2.svg', '/cars.html?categoryId=4', 2, 1),
-(3, '商务出行 GL8 特惠', '/img/banner3.svg', '/cars.html?categoryId=3', 3, 1);
+(1, '新车上市 低至 8 折', '/img/banners/banner1.jpg', '/cars.html', 1, 1),
+(2, '新能源专场 免押金租车', '/img/banners/banner2.jpg', '/cars.html?categoryId=4', 2, 1),
+(3, '商务出行 GL8 特惠', '/img/banners/banner3.jpg', '/cars.html?categoryId=3', 3, 1);
 
 -- 车型分类
 INSERT INTO car_category (id, name, icon, sort, status) VALUES
@@ -170,14 +170,14 @@ INSERT INTO car_category (id, name, icon, sort, status) VALUES
 
 -- 车辆
 INSERT INTO car (id, category_id, car_name, brand, model, plate_number, cover_image, seats, gearbox, fuel_type, daily_price, deposit, status, mileage, description, rent_count) VALUES
-(1, 1, '大众朗逸 2023款', '大众', '朗逸 280TSI', '粤B·A12345', '/img/car1.svg', 5, '自动', '汽油', 180.00, 2000.00, 1, 2.6, '经济实惠的家用轿车，油耗低，适合城市通勤与短途出行。', 26),
-(2, 2, '本田CR-V 2023款', '本田', 'CR-V 240TURBO', '粤B·B23456', '/img/car2.svg', 5, '自动', '汽油', 280.00, 3000.00, 1, 3.1, '空间宽敞的紧凑型SUV，动力充沛，适合家庭长途自驾。', 19),
-(3, 3, '别克GL8 商务版', '别克', 'GL8 陆上公务舱', '粤B·C34567', '/img/car3.svg', 7, '自动', '汽油', 450.00, 5000.00, 1, 5.4, '7座商务MPV，二排航空座椅，商务接待首选。', 12),
-(4, 4, '特斯拉 Model 3', '特斯拉', 'Model 3 后驱版', '粤B·D45678', '/img/car4.svg', 5, '自动', '纯电', 380.00, 4000.00, 1, 1.8, '纯电动轿跑，智能辅助驾驶，续航 556km。', 33),
-(5, 4, '比亚迪 汉EV', '比亚迪', '汉EV 冠军版', '粤B·E56789', '/img/car5.svg', 5, '自动', '纯电', 320.00, 3500.00, 1, 2.2, '国产新能源旗舰轿车，刀片电池，安全舒适。', 21),
-(6, 1, '丰田凯美瑞 2022款', '丰田', '凯美瑞 2.0G', '粤B·F67890', '/img/car6.svg', 5, '自动', '混动', 260.00, 3000.00, 1, 4.5, '油电混动中型轿车，安静平顺，保值率高。', 15),
-(7, 5, '宝马 430i 敞篷', '宝马', '430i Convertible', '粤B·G78901', '/img/car7.svg', 4, '自动', '汽油', 680.00, 8000.00, 1, 1.2, '敞篷跑车，2.0T 高功率发动机，驾驶乐趣十足。', 6),
-(8, 2, '理想 L7', '理想', 'L7 Pro', '粤B·H89012', '/img/car8.svg', 5, '自动', '混动', 520.00, 6000.00, 1, 0.9, '增程式大五座SUV，冰箱彩电大沙发，家用舒适之选。', 9);
+(1, 1, '大众朗逸 2023款', '大众', '朗逸 280TSI', '粤B·A12345', '/img/cars/car1.jpg', 5, '自动', '汽油', 180.00, 2000.00, 1, 2.6, '经济实惠的家用轿车，油耗低，适合城市通勤与短途出行。', 26),
+(2, 2, '本田CR-V 2023款', '本田', 'CR-V 240TURBO', '粤B·B23456', '/img/cars/car2.jpg', 5, '自动', '汽油', 280.00, 3000.00, 1, 3.1, '空间宽敞的紧凑型SUV，动力充沛，适合家庭长途自驾。', 19),
+(3, 3, '别克GL8 商务版', '别克', 'GL8 陆上公务舱', '粤B·C34567', '/img/cars/car3.jpg', 7, '自动', '汽油', 450.00, 5000.00, 1, 5.4, '7座商务MPV，二排航空座椅，商务接待首选。', 12),
+(4, 4, '特斯拉 Model 3', '特斯拉', 'Model 3 后驱版', '粤B·D45678', '/img/cars/car4.jpg', 5, '自动', '纯电', 380.00, 4000.00, 1, 1.8, '纯电动轿跑，智能辅助驾驶，续航 556km。', 33),
+(5, 4, '比亚迪 汉EV', '比亚迪', '汉EV 冠军版', '粤B·E56789', '/img/cars/car5.jpg', 5, '自动', '纯电', 320.00, 3500.00, 1, 2.2, '国产新能源旗舰轿车，刀片电池，安全舒适。', 21),
+(6, 1, '丰田凯美瑞 2022款', '丰田', '凯美瑞 2.0G', '粤B·F67890', '/img/cars/car6.jpg', 5, '自动', '混动', 260.00, 3000.00, 1, 4.5, '油电混动中型轿车，安静平顺，保值率高。', 15),
+(7, 5, '宝马 430i 敞篷', '宝马', '430i Convertible', '粤B·G78901', '/img/cars/car7.jpg', 4, '自动', '汽油', 680.00, 8000.00, 1, 1.2, '敞篷跑车，2.0T 高功率发动机，驾驶乐趣十足。', 6),
+(8, 2, '理想 L7', '理想', 'L7 Pro', '粤B·H89012', '/img/cars/car8.jpg', 5, '自动', '混动', 520.00, 6000.00, 1, 0.9, '增程式大五座SUV，冰箱彩电大沙发，家用舒适之选。', 9);
 
 -- 租赁订单
 INSERT INTO rental_order (id, order_no, user_id, car_id, start_date, end_date, days, daily_price, deposit, total_amount, contact_name, contact_phone, status, remark, create_time) VALUES

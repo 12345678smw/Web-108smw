@@ -49,7 +49,7 @@ function renderOrders(list) {
                 UI.orderBadge(order.status) +
             '</div>' +
             '<div class="order-body">' +
-                '<img src="' + (order.coverImage || '/img/car1.svg') + '" alt="">' +
+                '<img src="' + (order.coverImage || '/img/cars/car1.jpg') + '" alt="">' +
                 '<div class="order-info">' +
                     '<h3>' + UI.escape(order.carName) + '</h3>' +
                     '<div class="meta">' + UI.escape(order.plateNumber || '') + ' · ' + order.days + ' 天 · ' +

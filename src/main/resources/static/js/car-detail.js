@@ -4,7 +4,7 @@ let car = null;
 function renderDetail(data) {
     document.title = data.carName + ' - 驰行租车';
     document.getElementById('crumb-name').textContent = data.carName;
-    document.getElementById('car-cover').src = data.coverImage || '/img/car1.svg';
+    document.getElementById('car-cover').src = data.coverImage || '/img/cars/car1.jpg';
     document.getElementById('car-name').textContent = data.carName;
     document.getElementById('car-desc').textContent = data.description || '暂无更多介绍。';
     document.getElementById('booking-price').textContent = '¥' + UI.money(data.dailyPrice);

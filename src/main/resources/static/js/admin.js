@@ -208,7 +208,7 @@ const Admin = {
             });
             document.getElementById('car-tbody').innerHTML = page.list.map(car =>
                 '<tr>' +
-                    '<td><img class="thumb" src="' + (car.coverImage || '/img/car1.svg') + '" alt=""></td>' +
+                    '<td><img class="thumb" src="' + (car.coverImage || '/img/cars/car1.jpg') + '" alt=""></td>' +
                     '<td><div class="txt-strong">' + UI.escape(car.carName) + '</div><div class="txt-muted">' + UI.escape(car.brand) + ' ' + UI.escape(car.model || '') + '</div></td>' +
                     '<td>' + UI.escape(car.plateNumber) + '</td>' +
                     '<td>' + UI.escape(car.categoryName || '-') + '</td>' +
@@ -232,7 +232,7 @@ const Admin = {
 
     async openCarForm(id) {
         let car = {
-            carName: '', brand: '', model: '', plateNumber: '', categoryId: '', coverImage: '/img/car1.svg',
+            carName: '', brand: '', model: '', plateNumber: '', categoryId: '', coverImage: '/img/cars/car1.jpg',
             seats: 5, gearbox: '自动', fuelType: '汽油', dailyPrice: 200, deposit: 2000,
             status: 1, mileage: 0, description: ''
         };
@@ -258,7 +258,7 @@ const Admin = {
                     [[1, '可租'], [2, '已预定'], [3, '租赁中'], [4, '维护中']].map(s =>
                         '<option value="' + s[0] + '" ' + (car.status === s[0] ? 'selected' : '') + '>' + s[1] + '</option>').join('') + '</select></div>' +
                 '<div class="field full"><label>车辆图片</label><div class="upload-line">' +
-                    '<input class="input" id="f-coverImage" value="' + UI.escape(car.coverImage || '') + '" placeholder="/img/car1.svg 或上传地址">' +
+                    '<input class="input" id="f-coverImage" value="' + UI.escape(car.coverImage || '') + '" placeholder="/img/cars/car1.jpg 或上传地址">' +
                     '<button class="btn btn-ghost btn-sm" id="f-upload">上传图片</button>' +
                     '<input type="file" id="f-file" accept="image/*" style="display:none">' +
                 '</div></div>' +
@@ -374,7 +374,7 @@ const Admin = {
     },
 
     openBannerForm(id) {
-        const item = id ? (this.banners || []).find(b => b.id === id) : { title: '', imageUrl: '/img/banner1.svg', linkUrl: '/cars.html', sort: 0, status: 1 };
+        const item = id ? (this.banners || []).find(b => b.id === id) : { title: '', imageUrl: '/img/banners/banner1.jpg', linkUrl: '/cars.html', sort: 0, status: 1 };
         UI.openModal(id ? '编辑轮播图' : '新增轮播图',
             '<div class="field"><label>标题</label><input class="input" id="b-title" value="' + UI.escape(item.title) + '"></div>' +
             '<div class="field"><label>图片地址</label><div class="upload-line">' +

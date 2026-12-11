@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 前台公开接口：轮播图、分类、车辆、评价
@@ -73,6 +74,12 @@ public class PortalController {
     @GetMapping("/cars/{id}")
     public Result<CarVO> carDetail(@PathVariable Long id) {
         return Result.ok(carService.detail(id));
+    }
+
+    @Operation(summary = "车辆评分分布")
+    @GetMapping("/cars/{id}/review-stats")
+    public Result<Map<Integer, Integer>> carReviewStats(@PathVariable Long id) {
+        return Result.ok(reviewService.ratingStats(id));
     }
 
     @Operation(summary = "车辆评价列表")

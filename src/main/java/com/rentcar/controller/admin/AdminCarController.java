@@ -4,6 +4,7 @@ import com.rentcar.annotation.OpLog;
 import com.rentcar.common.PageResult;
 import com.rentcar.common.Result;
 import com.rentcar.entity.Car;
+import com.rentcar.entity.CarImage;
 import com.rentcar.service.CarService;
 import com.rentcar.vo.CarVO;
 import io.swagger.v3.oas.annotations.Operation;
@@ -21,6 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.validation.Valid;
 import java.math.BigDecimal;
+import java.util.List;
 
 /**
  * 后台车辆管理
@@ -71,6 +73,27 @@ public class AdminCarController {
     @DeleteMapping("/{id}")
     public Result<Void> delete(@PathVariable Long id) {
         carService.delete(id);
+        return Result.ok("删除成功", null);
+    }
+
+    @Operation(summary = "查询车辆图集")
+    @GetMapping("/{id}/images")
+    public Result<List<CarImage>> images(@PathVariable Long id) {
+        return Result.ok(carService.listImages(id));
+    }
+
+    @Operation(summary = "新增图集图片")
+    @OpLog(module = "车辆管理", operation = "新增车辆图集")
+    @PostMapping("/{id}/images")
+    public Result<CarImage> addImage(@PathVariable Long id, @RequestParam String imageUrl) {
+        return Result.ok("添加成功", carService.addImage(id, imageUrl));
+    }
+
+    @Operation(summary = "删除图集图片")
+    @OpLog(module = "车辆管理", operation = "删除车辆图集")
+    @DeleteMapping("/{id}/images/{imageId}")
+    public Result<Void> deleteImage(@PathVariable Long id, @PathVariable Long imageId) {
+        carService.deleteImage(imageId);
         return Result.ok("删除成功", null);
     }
 

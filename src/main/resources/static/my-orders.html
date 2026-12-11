@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
     <title>我的订单 - 驰行租车</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <link rel="stylesheet" href="/css/common.css">
@@ -221,6 +222,30 @@
 
         .detail-row strong {
             color: var(--ink);
+        }
+
+        @media (max-width: 640px) {
+            .order-head {
+                flex-wrap: wrap;
+                gap: 6px;
+            }
+
+            .order-body {
+                flex-wrap: wrap;
+            }
+
+            .order-body img {
+                width: 100%;
+                height: 160px;
+            }
+
+            .order-amount {
+                width: 100%;
+                text-align: left;
+                display: flex;
+                align-items: baseline;
+                gap: 12px;
+            }
         }
 
         @media (max-width: 880px) {

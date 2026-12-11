@@ -172,6 +172,49 @@ public class CarService {
         clearCache(id);
     }
 
+    /**
+     * 车辆图集列表（后台维护）
+     */
+    public List<CarImage> listImages(Long carId) {
+        if (carMapper.selectById(carId) == null) {
+            throw new BusinessException("车辆不存在");
+        }
+        return carImageMapper.selectList(new LambdaQueryWrapper<CarImage>()
+                .eq(CarImage::getCarId, carId)
+                .orderByAsc(CarImage::getSort));
+    }
+
+    /**
+     * 向车辆图集追加一张图片
+     */
+    public CarImage addImage(Long carId, String imageUrl) {
+        if (imageUrl == null || imageUrl.trim().isEmpty()) {
+            throw new BusinessException("图片地址不能为空");
+        }
+        List<CarImage> images = listImages(carId);
+        CarImage image = new CarImage();
+        image.setCarId(carId);
+        image.setImageUrl(imageUrl.trim());
+        image.setSort(images.isEmpty() ? 1 : images.get(images.size() - 1).getSort() + 1);
+        carImageMapper.insert(image);
+        clearCache(carId);
+        log.info("[新增车辆图集] carId={}, url={}", carId, image.getImageUrl());
+        return image;
+    }
+
+    /**
+     * 删除图集图片
+     */
+    public void deleteImage(Long imageId) {
+        CarImage image = carImageMapper.selectById(imageId);
+        if (image == null) {
+            throw new BusinessException("图片不存在");
+        }
+        carImageMapper.deleteById(imageId);
+        clearCache(image.getCarId());
+        log.info("[删除车辆图集] id={}, carId={}", imageId, image.getCarId());
+    }
+
     private void checkCategory(Long categoryId) {
         CarCategory category = categoryMapper.selectById(categoryId);
         if (category == null) {

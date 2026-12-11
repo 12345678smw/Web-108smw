@@ -19,7 +19,7 @@ function updateCountdowns() {
         const left = created.getTime() + PAY_LIMIT_MINUTES * 60000 - Date.now();
         if (left <= 0) {
             el.classList.add('expired');
-            el.textContent = '支付已超时，建议取消后重新下单';
+            el.textContent = '支付已超时，订单将自动取消';
             return;
         }
         const totalSeconds = Math.floor(left / 1000);

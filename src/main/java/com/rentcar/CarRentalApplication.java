@@ -4,10 +4,12 @@ import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.scheduling.annotation.EnableScheduling;
 
 /**
  * 汽车租赁管理系统启动类
  */
+@EnableScheduling
 @SpringBootApplication
 @MapperScan("com.rentcar.mapper")
 public class CarRentalApplication {

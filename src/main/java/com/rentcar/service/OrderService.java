@@ -1,5 +1,6 @@
 package com.rentcar.service;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.rentcar.common.BusinessException;
@@ -21,6 +22,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -42,6 +44,9 @@ public class OrderService {
     public static final int ORDER_RENTING = 2;
     public static final int ORDER_FINISHED = 3;
     public static final int ORDER_CANCELED = 4;
+
+    /** 待支付订单超时时间（分钟），与前台倒计时保持一致 */
+    public static final int PAY_TIMEOUT_MINUTES = 30;
 
     private final RentalOrderMapper orderMapper;
     private final CarMapper carMapper;
@@ -248,6 +253,12 @@ public class OrderService {
     }
 
     private void releaseCar(Long carId) {
+        Long active = orderMapper.selectCount(new LambdaQueryWrapper<RentalOrder>()
+                .eq(RentalOrder::getCarId, carId)
+                .in(RentalOrder::getStatus, ORDER_UNPAID, ORDER_PAID, ORDER_RENTING));
+        if (active != null && active > 0) {
+            return;
+        }
         Car car = carMapper.selectById(carId);
         if (car != null && car.getStatus() != null && car.getStatus() != CAR_AVAILABLE) {
             Car update = new Car();
@@ -256,6 +267,26 @@ public class OrderService {
             carMapper.updateById(update);
             evictCarCache(carId);
         }
+    }
+
+    /**
+     * 自动取消超时未支付的订单（由定时任务调用）
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public int cancelTimeoutOrders() {
+        LocalDateTime deadline = LocalDateTime.now().minusMinutes(PAY_TIMEOUT_MINUTES);
+        List<RentalOrder> timeoutOrders = orderMapper.selectList(new LambdaQueryWrapper<RentalOrder>()
+                .eq(RentalOrder::getStatus, ORDER_UNPAID)
+                .lt(RentalOrder::getCreateTime, deadline));
+        for (RentalOrder order : timeoutOrders) {
+            RentalOrder update = new RentalOrder();
+            update.setId(order.getId());
+            update.setStatus(ORDER_CANCELED);
+            orderMapper.updateById(update);
+            releaseCar(order.getCarId());
+            log.info("[超时自动取消订单] orderNo={}, carId={}", order.getOrderNo(), order.getCarId());
+        }
+        return timeoutOrders.size();
     }
 
     /**

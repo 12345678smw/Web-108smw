@@ -63,8 +63,42 @@ function renderDetail(data) {
     }
 }
 
+/* 评分分布：平均分、好评率、各星级条形图 */
+async function loadRatingStats(carId) {
+    const box = document.getElementById('rating-box');
+    try {
+        const stats = await Api.get('/api/cars/' + carId + '/review-stats');
+        const total = [5, 4, 3, 2, 1].reduce((sum, star) => sum + Number(stats[star] || 0), 0);
+        if (!total) {
+            box.innerHTML = '';
+            return;
+        }
+        const good = Number(stats[5] || 0) + Number(stats[4] || 0);
+        const score = Number((car && car.avgScore) || 0);
+        box.innerHTML =
+            '<div class="rating-score">' +
+                '<strong>' + score.toFixed(1) + '</strong>' +
+                '<span>' + total + ' 条评价 · 好评率 ' + Math.round(good / total * 100) + '%</span>' +
+            '</div>' +
+            '<div class="rating-bars">' +
+                [5, 4, 3, 2, 1].map(star => {
+                    const count = Number(stats[star] || 0);
+                    const percent = Math.round(count / total * 100);
+                    return '<div class="rating-bar">' +
+                        '<span>' + star + ' 星</span>' +
+                        '<div class="track"><div class="fill" style="width:' + percent + '%"></div></div>' +
+                        '<span>' + count + '</span>' +
+                    '</div>';
+                }).join('') +
+            '</div>';
+    } catch (e) {
+        box.innerHTML = '';
+    }
+}
+
 async function loadReviews(carId) {
     const box = document.getElementById('review-list');
+    loadRatingStats(carId);
     try {
         const list = await Api.get('/api/cars/' + carId + '/reviews');
         if (!list.length) {

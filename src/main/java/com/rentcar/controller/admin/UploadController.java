@@ -34,6 +34,9 @@ public class UploadController {
 
     private static final List<String> ALLOWED_EXT = Arrays.asList("jpg", "jpeg", "png", "gif", "webp", "svg");
 
+    /** 单张图片大小上限：2MB */
+    private static final long MAX_IMAGE_SIZE = 2 * 1024 * 1024;
+
     @Value("${app.upload-dir:./uploads/}")
     private String uploadDir;
 
@@ -48,6 +51,13 @@ public class UploadController {
         String ext = original == null ? "" : original.substring(original.lastIndexOf('.') + 1).toLowerCase();
         if (!ALLOWED_EXT.contains(ext)) {
             throw new BusinessException("只允许上传 jpg/png/gif/webp/svg 格式的图片");
+        }
+        if (file.getSize() > MAX_IMAGE_SIZE) {
+            throw new BusinessException("图片不能超过 2MB，请压缩后再上传");
+        }
+        String contentType = file.getContentType();
+        if (contentType == null || !contentType.startsWith("image/")) {
+            throw new BusinessException("只能上传图片文件");
         }
 
         String datePath = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMM"));

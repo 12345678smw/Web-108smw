@@ -17,7 +17,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 车辆评价业务
@@ -77,6 +79,25 @@ public class ReviewService {
         Long count = reviewMapper.selectCount(new LambdaQueryWrapper<Review>()
                 .eq(Review::getOrderId, orderId));
         return count != null && count > 0;
+    }
+
+    /**
+     * 车辆评分分布：星级 -> 数量（5 星到 1 星）
+     */
+    public Map<Integer, Integer> ratingStats(Long carId) {
+        Map<Integer, Integer> stats = new LinkedHashMap<>();
+        for (int star = 5; star >= 1; star--) {
+            stats.put(star, 0);
+        }
+        List<Review> reviews = reviewMapper.selectList(new LambdaQueryWrapper<Review>()
+                .eq(Review::getCarId, carId));
+        for (Review review : reviews) {
+            Integer rating = review.getRating();
+            if (rating != null && stats.containsKey(rating)) {
+                stats.put(rating, stats.get(rating) + 1);
+            }
+        }
+        return stats;
     }
 
     /**

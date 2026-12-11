@@ -262,6 +262,17 @@ const Admin = {
                     '<button class="btn btn-ghost btn-sm" id="f-upload">上传图片</button>' +
                     '<input type="file" id="f-file" accept="image/*" style="display:none">' +
                 '</div></div>' +
+                '<div class="field full"><label>车辆图集（详情页多图）</label>' +
+                    (id
+                        ? '<div id="f-gallery" style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px"></div>' +
+                          '<div class="upload-line">' +
+                              '<input class="input" id="f-galleryUrl" placeholder="图片地址，或点击右侧上传">' +
+                              '<button class="btn btn-ghost btn-sm" id="f-gallery-add">添加地址</button>' +
+                              '<button class="btn btn-ghost btn-sm" id="f-gallery-upload">上传图片</button>' +
+                              '<input type="file" id="f-gallery-file" accept="image/*" style="display:none">' +
+                          '</div>'
+                        : '<span style="color:#94a3b8;font-size:13px">车辆保存后，可在编辑弹窗中维护图集</span>') +
+                '</div>' +
                 '<div class="field full"><label>车辆介绍</label><textarea class="textarea" id="f-description">' + UI.escape(car.description || '') + '</textarea></div>' +
             '</div>',
             '<button class="btn btn-ghost" onclick="UI.closeModal()">取消</button>' +
@@ -280,6 +291,8 @@ const Admin = {
                 UI.toast(err.message, 'error');
             }
         };
+
+        if (id) this.bindCarGallery(id);
 
         document.getElementById('car-save').onclick = async () => {
             const body = {
@@ -316,6 +329,69 @@ const Admin = {
         };
     },
 
+    /* 车辆图集维护：加载缩略图、追加、删除 */
+    bindCarGallery(carId) {
+        const box = document.getElementById('f-gallery');
+        const render = async () => {
+            try {
+                const list = await Api.get('/api/admin/cars/' + carId + '/images');
+                box.innerHTML = list.length
+                    ? list.map(img =>
+                        '<div style="position:relative;width:112px;height:70px;border-radius:10px;overflow:hidden;border:1px solid #e2e8f0;background:#f1f5f9">' +
+                            '<img src="' + UI.escape(img.imageUrl) + '" style="width:100%;height:100%;object-fit:cover">' +
+                            '<button class="link-btn danger" style="position:absolute;right:4px;bottom:3px;background:rgba(255,255,255,.92);border-radius:6px;padding:0 6px" ' +
+                                'onclick="Admin.removeCarImage(' + carId + ',' + img.id + ')">删除</button>' +
+                        '</div>').join('')
+                    : '<span style="color:#94a3b8;font-size:13px">暂无图集图片</span>';
+            } catch (e) {
+                box.innerHTML = '<span style="color:#dc2626;font-size:13px">图集加载失败</span>';
+            }
+        };
+        this._reloadCarGallery = render;
+        render();
+
+        document.getElementById('f-gallery-add').onclick = () => {
+            const input = document.getElementById('f-galleryUrl');
+            const url = input.value.trim();
+            if (!url) return UI.toast('请输入图片地址', 'error');
+            this.addCarImage(carId, url).then(() => { input.value = ''; });
+        };
+        document.getElementById('f-gallery-upload').onclick = () => document.getElementById('f-gallery-file').click();
+        document.getElementById('f-gallery-file').onchange = async e => {
+            const file = e.target.files[0];
+            if (!file) return;
+            try {
+                UI.toast('正在上传...');
+                const url = await this.upload(file);
+                await this.addCarImage(carId, url);
+                e.target.value = '';
+            } catch (err) {
+                UI.toast(err.message, 'error');
+            }
+        };
+    },
+
+    async addCarImage(carId, imageUrl) {
+        try {
+            await Api.post('/api/admin/cars/' + carId + '/images?imageUrl=' + encodeURIComponent(imageUrl), {});
+            UI.toast('已添加图集图片', 'success');
+            if (this._reloadCarGallery) this._reloadCarGallery();
+        } catch (e) {
+            UI.toast(e.message, 'error');
+        }
+    },
+
+    async removeCarImage(carId, imageId) {
+        if (!confirm('确认删除这张图集图片？')) return;
+        try {
+            await Api.del('/api/admin/cars/' + carId + '/images/' + imageId);
+            UI.toast('已删除', 'success');
+            if (this._reloadCarGallery) this._reloadCarGallery();
+        } catch (e) {
+            UI.toast(e.message, 'error');
+        }
+    },
+
     async changeCarStatus(id, status) {
         try {
             await Api.request('/api/admin/cars/' + id + '/status?status=' + status, { method: 'PUT' });
@@ -338,6 +414,8 @@ const Admin = {
     },
 
     async upload(file) {
+        if (!file.type || !file.type.startsWith('image/')) throw new Error('请选择图片文件');
+        if (file.size > 2 * 1024 * 1024) throw new Error('图片不能超过 2MB，请压缩后再上传');
         const form = new FormData();
         form.append('file', file);
         const response = await fetch('/api/admin/upload', {

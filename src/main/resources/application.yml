@@ -9,6 +9,14 @@ spring:
   application:
     name: car-rental
 
+  # 静态资源不做浏览器强缓存，避免修改 js/css 后页面仍显示旧内容
+  web:
+    resources:
+      cache:
+        cachecontrol:
+          no-cache: true
+          no-store: true
+
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: jdbc:mysql://127.0.0.1:3306/car_rental_db?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&allowMultiQueries=true

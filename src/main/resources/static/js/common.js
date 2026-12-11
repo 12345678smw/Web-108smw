@@ -54,7 +54,6 @@ const UI = {
         box.className = 'site-footer';
         box.innerHTML =
             '<div class="container">' +
-                '<div>© 2026 驰行汽车租赁管理系统 · 《Web架构技术》大作业</div>' +
                 '<div>服务热线：400-888-8888 · 营业时间：08:00 - 22:00</div>' +
             '</div>';
     },

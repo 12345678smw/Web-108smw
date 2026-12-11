@@ -10,8 +10,10 @@ import com.rentcar.common.CacheConst;
 import com.rentcar.common.PageResult;
 import com.rentcar.entity.Car;
 import com.rentcar.entity.CarCategory;
+import com.rentcar.entity.CarImage;
 import com.rentcar.entity.RentalOrder;
 import com.rentcar.mapper.CarCategoryMapper;
+import com.rentcar.mapper.CarImageMapper;
 import com.rentcar.mapper.CarMapper;
 import com.rentcar.mapper.RentalOrderMapper;
 import com.rentcar.vo.CarVO;
@@ -22,8 +24,10 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 /**
  * 车辆业务：查询（含 Redis 缓存）、新增、修改、删除、状态维护
@@ -35,6 +39,7 @@ public class CarService {
 
     private final CarMapper carMapper;
     private final CarCategoryMapper categoryMapper;
+    private final CarImageMapper carImageMapper;
     private final RentalOrderMapper orderMapper;
     private final StringRedisTemplate redisTemplate;
     private final ObjectMapper objectMapper;
@@ -43,11 +48,12 @@ public class CarService {
      * 车辆分页查询（前台与后台共用）
      */
     public PageResult<CarVO> page(long pageNo, long pageSize, String keyword, Long categoryId,
-                                  BigDecimal minPrice, BigDecimal maxPrice, Integer status, String sort) {
+                                  BigDecimal minPrice, BigDecimal maxPrice, Integer status,
+                                  Integer seats, String gearbox, String sort) {
         long current = pageNo < 1 ? 1 : pageNo;
         long size = pageSize < 1 ? 8 : Math.min(pageSize, 50);
         IPage<CarVO> page = carMapper.selectCarPage(new Page<>(current, size),
-                keyword, categoryId, minPrice, maxPrice, status, sort);
+                keyword, categoryId, minPrice, maxPrice, status, seats, gearbox, sort);
         return new PageResult<>(page.getTotal(), page.getCurrent(), page.getSize(), page.getPages(), page.getRecords());
     }
 
@@ -68,6 +74,7 @@ public class CarService {
         if (car == null) {
             throw new BusinessException("车辆不存在或已下架");
         }
+        car.setImages(loadImages(id, car.getCoverImage()));
         try {
             redisTemplate.opsForValue().set(key, objectMapper.writeValueAsString(car), 30, TimeUnit.MINUTES);
         } catch (JsonProcessingException e) {
@@ -129,8 +136,22 @@ public class CarService {
             throw new BusinessException("该车辆存在进行中的订单，不能删除");
         }
         carMapper.deleteById(id);
+        carImageMapper.delete(new LambdaQueryWrapper<CarImage>().eq(CarImage::getCarId, id));
         clearCache(id);
         log.info("[删除车辆] id={}", id);
+    }
+
+    /**
+     * 车辆图集：按 sort 升序取图，未配置时回退到封面图
+     */
+    private List<String> loadImages(Long carId, String coverImage) {
+        List<CarImage> images = carImageMapper.selectList(new LambdaQueryWrapper<CarImage>()
+                .eq(CarImage::getCarId, carId)
+                .orderByAsc(CarImage::getSort));
+        if (images.isEmpty()) {
+            return Collections.singletonList(coverImage);
+        }
+        return images.stream().map(CarImage::getImageUrl).collect(Collectors.toList());
     }
 
     /**

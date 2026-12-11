@@ -14,7 +14,7 @@
 | 开发语言 | Java 8+（编译目标 1.8，实测 JDK 17 运行） |
 | 后端框架 | Spring Boot 2.7.18、Spring MVC |
 | 持久层 | MyBatis 3.5、MyBatis-Plus 3.5.3.2（分页插件、BaseMapper、XML 关联查询） |
-| 数据库 | MySQL 8/9（库名 `car_rental_db`，7 张表） |
+| 数据库 | MySQL 8/9（库名 `car_rental_db`，8 张表） |
 | 缓存 | Redis（登录令牌、车辆详情、轮播图列表） |
 | 接口文档 | springdoc-openapi 1.7.0（Swagger UI） |
 | 其他 | Lombok、Hibernate Validator、AOP 操作日志、BCrypt 密码加密、HikariCP |
@@ -27,10 +27,11 @@
 | 页面 | 功能 |
 | --- | --- |
 | 首页 `index.html` | 轮播图自动播放、车型分类筛选、热门车辆推荐、租期搜索 |
-| 租车列表 `cars.html` | 关键词搜索、车型分类、价格区间、排序、分页 |
-| 车辆详情 `car-detail.html` | 车辆参数、租赁价格实时计算、用户评价列表、提交订单 |
+| 租车列表 `cars.html` | 关键词搜索、车型分类、价格区间、座位数与变速箱筛选、只看可租、排序、分页，筛选条件同步到地址栏（刷新不丢失） |
+| 车辆详情 `car-detail.html` | 多图图集缩略图切换、车辆参数、租赁费用实时计算（租金小计 + 押金 = 合计）、用户评价、同价位推荐、提交订单 |
 | 登录注册 `login.html` | 登录 / 注册切换、表单校验、演示账号提示 |
-| 我的订单 `my-orders.html` | 个人资料查看与修改、订单状态筛选、支付、取消、还车后评价 |
+| 我的订单 `my-orders.html` | 个人资料查看与修改、订单状态筛选、待支付倒计时、订单详情弹窗（费用明细 / 取还信息）、评价回显、支付、取消、还车后评价 |
+| 404 页面 `error/404.html` | 访问不存在地址时的友好错误页，提供返回首页与去选车入口 |
 
 ### 后台管理 `admin/index.html`
 
@@ -43,7 +44,7 @@
 - **评价管理**：评价分页、删除违规评价
 - **操作日志**：AOP 自动记录的登录、下单、支付、取还车等关键操作日志
 
-## 三、数据库设计（7 张表）
+## 三、数据库设计（8 张表）
 
 | 表名 | 说明 | 核心字段 |
 | --- | --- | --- |
@@ -51,6 +52,7 @@
 | `banner` | 轮播图表 | id、title、image_url、link_url、sort、status |
 | `car_category` | 车型分类表 | id、name、icon、sort |
 | `car` | 车辆表 | id、category_id、car_name、brand、plate_number、cover_image、seats、gearbox、fuel_type、daily_price、deposit、status、rent_count |
+| `car_image` | 车辆图集表 | id、car_id（车辆外键）、image_url、sort（展示顺序） |
 | `rental_order` | 租赁订单表 | id、order_no、user_id、car_id、start_date、end_date、days、daily_price、total_amount、status、contact_name、contact_phone |
 | `review` | 车辆评价表 | id、order_id（唯一）、user_id、car_id、rating、content |
 | `operation_log` | 操作日志表 | id、user_id、username、module、operation、method、params、ip、create_time |
@@ -125,7 +127,7 @@ rent-108
 | 认证 | POST | `/api/auth/logout` | 退出登录，删除 token |
 | 门户 | GET | `/api/banners` | 轮播图列表（Redis 缓存） |
 | 门户 | GET | `/api/categories` | 车型分类 |
-| 门户 | GET | `/api/cars/page` | 车辆分页（关键词/分类/价格/排序） |
+| 门户 | GET | `/api/cars/page` | 车辆分页（关键词/分类/价格/座位/变速箱/只看可租/排序） |
 | 门户 | GET | `/api/cars/hot` | 热门车辆 |
 | 门户 | GET | `/api/cars/{id}` | 车辆详情（Redis 缓存，含评分） |
 | 门户 | GET | `/api/cars/{id}/reviews` | 车辆评价列表 |
@@ -180,7 +182,7 @@ rent-108
 
 ## 九、图片来源与许可
 
-系统内车辆封面与首页轮播图均取自 Wikimedia Commons 的实拍照片，许可为 CC0 / 公有领域 / CC BY / CC BY-SA，可免费用于学习与展示。
+系统内车辆封面、车辆详情图集与首页轮播图均取自 Wikimedia Commons 的实拍照片，许可为 CC0 / 公有领域 / CC BY / CC BY-SA，可免费用于学习与展示。每辆车配 3 张图（`carN.jpg` 为封面，`carN_2.jpg`、`carN_3.jpg` 为详情页图集补充图）。
 图片文件位于 `src/main/resources/static/img/cars`、`src/main/resources/static/img/banners`，已按页面比例裁剪压缩（车辆 1280×800，轮播 1920×600）。
 
 | 图片文件 | 对应内容 | 原始文件（Wikimedia Commons） | 作者 | 许可 |
@@ -193,6 +195,22 @@ rent-108
 | car6.jpg | 丰田凯美瑞（XV70） | [Toyota Camry (XV70) IMG 9081.jpg](https://commons.wikimedia.org/wiki/File:Toyota_Camry_(XV70)_IMG_9081.jpg) | Alexander-93 | CC BY-SA 4.0 |
 | car7.jpg | 宝马 430i 敞篷（G23 M Sport） | [2022 BMW 4-Series 430i Convertible M Sport.jpg](https://commons.wikimedia.org/wiki/File:2022_BMW_4-Series_430i_Convertible_M_Sport.jpg) | Chanokchon | CC BY-SA 4.0 |
 | car8.jpg | 理想 L7 | [Li Auto L7 001.jpg](https://commons.wikimedia.org/wiki/File:Li_Auto_L7_001.jpg) | JustAnotherCarDesigner | CC BY-SA 4.0 |
+| car1_2.jpg | 大众朗逸（前脸） | [2018 SAIC-Volkswagen Lavida (front).jpg](https://commons.wikimedia.org/wiki/File:2018_SAIC-Volkswagen_Lavida_(front).jpg) | User3204 | CC BY-SA 4.0 |
+| car1_3.jpg | 大众朗逸（车尾） | [VOLKSWAGEN LAVIDA QIHANG (3).jpg](https://commons.wikimedia.org/wiki/File:VOLKSWAGEN_LAVIDA_QIHANG_(VOLKSWAGEN_LAVIDA_SECOND_GENERATION)_(3).jpg) | Dinkun Chen | CC BY-SA 4.0 |
+| car2_2.jpg | 2023 款本田 CR-V（车尾） | [2023 Honda CR-V EX-L AWD, rear right, 11-13-2022.jpg](https://commons.wikimedia.org/wiki/File:2023_Honda_CR-V_EX-L_AWD,_rear_right,_11-13-2022.jpg) | MercurySable99 | CC BY-SA 4.0 |
+| car2_3.jpg | 本田 CR-V 第六代（前脸） | [Honda CR-V (6th generation) e-PHEV Auto Zuerich 2023 1X7A1066.jpg](https://commons.wikimedia.org/wiki/File:Honda_CR-V_(6th_generation)_e-PHEV_Auto_Zuerich_2023_1X7A1066.jpg) | Alexander-93 | CC BY-SA 4.0 |
+| car3_2.jpg | 别克 GL8 ES（车头侧面） | [BUICK GL8 ES (155).jpg](https://commons.wikimedia.org/wiki/File:BUICK_GL8_ES_(155).jpg) | Dinkun Chen | CC BY-SA 4.0 |
+| car3_3.jpg | 别克 GL8（车头正面） | [Buick GL8 II IMG02.jpg](https://commons.wikimedia.org/wiki/File:Buick_GL8_II_IMG02.jpg) | Jackyabbri | CC BY-SA 4.0 |
+| car4_2.jpg | 特斯拉 Model 3（红色车身） | [Tesla Model 3 (2023) Autofrühling Ulm IMG 9282.jpg](https://commons.wikimedia.org/wiki/File:Tesla_Model_3_(2023)_Autofr%C3%BChling_Ulm_IMG_9282.jpg) | Alexander-93 | CC BY-SA 4.0 |
+| car4_3.jpg | 2024 款特斯拉 Model 3（白色） | [2024 Tesla Model 3 (29833).jpg](https://commons.wikimedia.org/wiki/File:2024_Tesla_Model_3_(29833).jpg) | Calreyn88 | CC BY-SA 4.0 |
+| car5_2.jpg | 比亚迪汉 EV（车尾） | [BYD Han EV 008.jpg](https://commons.wikimedia.org/wiki/File:BYD_Han_EV_008.jpg) | Jengtingchen | CC BY-SA 4.0 |
+| car5_3.jpg | 比亚迪汉 EV（白色车身） | [BYD Han EV 20210214.jpg](https://commons.wikimedia.org/wiki/File:BYD_Han_EV_20210214.jpg) | Evnerd | CC BY-SA 4.0 |
+| car6_2.jpg | 丰田凯美瑞 XV70（车尾） | [TOYOTA CAMRY (XV70) China (155).jpg](https://commons.wikimedia.org/wiki/File:TOYOTA_CAMRY_(XV70)_China_(155).jpg) | Dinkun Chen | CC BY-SA 4.0 |
+| car6_3.jpg | 丰田凯美瑞 XV70（前脸） | [TOYOTA CAMRY (XV70) China (146).jpg](https://commons.wikimedia.org/wiki/File:TOYOTA_CAMRY_(XV70)_China_(146).jpg) | Dinkun Chen | CC BY-SA 4.0 |
+| car7_2.jpg | 宝马 430i 敞篷（车尾） | [2022 BMW 430i xDrive Convertible in Alpine White, rear left.jpg](https://commons.wikimedia.org/wiki/File:2022_BMW_430i_xDrive_Convertible_in_Alpine_White,_rear_left.jpg) | Mr.choppers | CC BY-SA 3.0 |
+| car7_3.jpg | 宝马 430i 敞篷（前脸） | [18 BMW 430i Convertible Base (1).jpg](https://commons.wikimedia.org/wiki/File:18_BMW_430i_Convertible_Base_(1).jpg) | HJUdall | CC0 |
+| car8_2.jpg | 理想 L7（车尾） | [Li Auto L7 002.jpg](https://commons.wikimedia.org/wiki/File:Li_Auto_L7_002.jpg) | JustAnotherCarDesigner | CC BY-SA 4.0 |
+| car8_3.jpg | 理想 L7（浅蓝色车身） | [Li Auto L7 006.jpg](https://commons.wikimedia.org/wiki/File:Li_Auto_L7_006.jpg) | JustAnotherCarDesigner | CC BY-SA 4.0 |
 | banner1.jpg | 自驾出行（山区公路日落实拍） | [Driving Going-to-the-Sun Road at Sunset (50047388238).jpg](https://commons.wikimedia.org/wiki/File:Driving_Going-to-the-Sun_Road_at_Sunset_(50047388238).jpg) | GlacierNPS | Public domain |
 | banner2.jpg | 租赁车辆实拍 | [Rental Car (873153243).jpg](https://commons.wikimedia.org/wiki/File:Rental_Car_(873153243).jpg) | Matt Davis | CC BY-SA 2.0 |
 | banner3.jpg | 机场租车停车场 | [Aeroporto di Firenze - Parking lot for rental cars.jpg](https://commons.wikimedia.org/wiki/File:Aeroporto_di_Firenze_-_Parking_lot_for_rental_cars.jpg) | User:Mattes | Public domain |

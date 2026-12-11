@@ -84,7 +84,20 @@ CREATE TABLE car (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='车辆表';
 
 -- ------------------------------------------------------------
--- 5. 租赁订单表
+-- 5. 车辆图集表
+-- ------------------------------------------------------------
+CREATE TABLE car_image (
+    id          BIGINT       NOT NULL AUTO_INCREMENT COMMENT '图片ID',
+    car_id      BIGINT       NOT NULL COMMENT '车辆ID',
+    image_url   VARCHAR(255) NOT NULL COMMENT '图片地址',
+    sort        INT          NOT NULL DEFAULT 1 COMMENT '展示顺序',
+    create_time DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    PRIMARY KEY (id),
+    KEY idx_car (car_id)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='车辆图集表';
+
+-- ------------------------------------------------------------
+-- 6. 租赁订单表
 -- ------------------------------------------------------------
 CREATE TABLE rental_order (
     id            BIGINT        NOT NULL AUTO_INCREMENT COMMENT '订单ID',
@@ -111,7 +124,7 @@ CREATE TABLE rental_order (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='租赁订单表';
 
 -- ------------------------------------------------------------
--- 6. 评价表
+-- 7. 评价表
 -- ------------------------------------------------------------
 CREATE TABLE review (
     id          BIGINT       NOT NULL AUTO_INCREMENT COMMENT '评价ID',
@@ -127,7 +140,7 @@ CREATE TABLE review (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT ='评价表';
 
 -- ------------------------------------------------------------
--- 7. 操作日志表（AOP 切面自动写入）
+-- 8. 操作日志表（AOP 切面自动写入）
 -- ------------------------------------------------------------
 CREATE TABLE operation_log (
     id             BIGINT       NOT NULL AUTO_INCREMENT COMMENT '日志ID',
@@ -179,11 +192,22 @@ INSERT INTO car (id, category_id, car_name, brand, model, plate_number, cover_im
 (7, 5, '宝马 430i 敞篷', '宝马', '430i Convertible', '粤B·G78901', '/img/cars/car7.jpg', 4, '自动', '汽油', 680.00, 8000.00, 1, 1.2, '敞篷跑车，2.0T 高功率发动机，驾驶乐趣十足。', 6),
 (8, 2, '理想 L7', '理想', 'L7 Pro', '粤B·H89012', '/img/cars/car8.jpg', 5, '自动', '混动', 520.00, 6000.00, 1, 0.9, '增程式大五座SUV，冰箱彩电大沙发，家用舒适之选。', 9);
 
+-- 车辆图集（每辆车 3 张：封面 + 2 张补充实拍）
+INSERT INTO car_image (id, car_id, image_url, sort) VALUES
+(1, 1, '/img/cars/car1.jpg', 1), (2, 1, '/img/cars/car1_2.jpg', 2), (3, 1, '/img/cars/car1_3.jpg', 3),
+(4, 2, '/img/cars/car2.jpg', 1), (5, 2, '/img/cars/car2_2.jpg', 2), (6, 2, '/img/cars/car2_3.jpg', 3),
+(7, 3, '/img/cars/car3.jpg', 1), (8, 3, '/img/cars/car3_2.jpg', 2), (9, 3, '/img/cars/car3_3.jpg', 3),
+(10, 4, '/img/cars/car4.jpg', 1), (11, 4, '/img/cars/car4_2.jpg', 2), (12, 4, '/img/cars/car4_3.jpg', 3),
+(13, 5, '/img/cars/car5.jpg', 1), (14, 5, '/img/cars/car5_2.jpg', 2), (15, 5, '/img/cars/car5_3.jpg', 3),
+(16, 6, '/img/cars/car6.jpg', 1), (17, 6, '/img/cars/car6_2.jpg', 2), (18, 6, '/img/cars/car6_3.jpg', 3),
+(19, 7, '/img/cars/car7.jpg', 1), (20, 7, '/img/cars/car7_2.jpg', 2), (21, 7, '/img/cars/car7_3.jpg', 3),
+(22, 8, '/img/cars/car8.jpg', 1), (23, 8, '/img/cars/car8_2.jpg', 2), (24, 8, '/img/cars/car8_3.jpg', 3);
+
 -- 租赁订单
 INSERT INTO rental_order (id, order_no, user_id, car_id, start_date, end_date, days, daily_price, deposit, total_amount, contact_name, contact_phone, status, remark, create_time) VALUES
 (1, 'RC20261120093012001', 2, 4, '2026-11-25', '2026-11-27', 2, 380.00, 4000.00, 760.00, '张三', '13812345678', 3, '需要满电交付', '2026-11-20 09:30:12'),
 (2, 'RC20261201081533002', 2, 2, '2026-12-15', '2026-12-17', 2, 280.00, 3000.00, 560.00, '张三', '13812345678', 1, '', '2026-12-01 08:15:33'),
-(3, 'RC20261205164005003', 3, 5, '2026-12-20', '2026-12-21', 1, 320.00, 3500.00, 320.00, '李四', '13998765432', 0, '', '2026-12-05 16:40:05'),
+(3, 'RC20261205164005003', 3, 5, '2026-12-20', '2026-12-21', 1, 320.00, 3500.00, 320.00, '李四', '13998765432', 0, '', NOW() - INTERVAL 4 MINUTE),
 (4, 'RC20261118102045004', 3, 2, '2026-11-20', '2026-11-25', 5, 280.00, 3000.00, 1400.00, '李四', '13998765432', 3, '', '2026-11-18 10:20:45');
 
 -- 评价

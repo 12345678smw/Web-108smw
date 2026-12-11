@@ -57,8 +57,10 @@ public class PortalController {
                                              @RequestParam(required = false) BigDecimal minPrice,
                                              @RequestParam(required = false) BigDecimal maxPrice,
                                              @RequestParam(required = false) Integer status,
+                                             @RequestParam(required = false) Integer seats,
+                                             @RequestParam(required = false) String gearbox,
                                              @RequestParam(defaultValue = "default") String sort) {
-        return Result.ok(carService.page(pageNo, pageSize, keyword, categoryId, minPrice, maxPrice, status, sort));
+        return Result.ok(carService.page(pageNo, pageSize, keyword, categoryId, minPrice, maxPrice, status, seats, gearbox, sort));
     }
 
     @Operation(summary = "热门车辆")

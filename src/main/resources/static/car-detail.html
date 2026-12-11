@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>车辆详情 - 驰行租车</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <link rel="stylesheet" href="/css/common.css">
     <style>
         .crumb {
@@ -37,10 +38,42 @@
             box-shadow: var(--shadow-sm);
         }
 
-        .detail-hero img {
+        .gallery-main {
+            background: #eef2f7;
+        }
+
+        .gallery-main img {
             width: 100%;
             aspect-ratio: 16 / 9;
             object-fit: cover;
+        }
+
+        .gallery-thumbs {
+            display: flex;
+            gap: 10px;
+            padding: 12px 14px;
+            overflow-x: auto;
+        }
+
+        .gallery-thumbs img {
+            width: 112px;
+            height: 70px;
+            object-fit: cover;
+            border-radius: 10px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            opacity: .75;
+            transition: .2s;
+            flex: none;
+        }
+
+        .gallery-thumbs img:hover {
+            opacity: 1;
+        }
+
+        .gallery-thumbs img.active {
+            border-color: var(--brand);
+            opacity: 1;
         }
 
         .detail-info {
@@ -176,6 +209,71 @@
             justify-content: space-between;
         }
 
+        .summary .row.total {
+            padding-top: 6px;
+            margin-top: 2px;
+            border-top: 1px dashed #bfdbfe;
+            font-weight: 700;
+        }
+
+        .summary .row.total span:last-child {
+            color: var(--danger);
+            font-size: 17px;
+        }
+
+        .summary .tip {
+            font-size: 12px;
+            color: #3b82f6;
+        }
+
+        .rec-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 14px;
+            padding: 18px 24px 22px;
+        }
+
+        .rec-item {
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            overflow: hidden;
+            background: #fff;
+            transition: .2s;
+        }
+
+        .rec-item:hover {
+            box-shadow: var(--shadow);
+            transform: translateY(-2px);
+        }
+
+        .rec-item img {
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            object-fit: cover;
+        }
+
+        .rec-item .rec-body {
+            padding: 12px 14px;
+        }
+
+        .rec-item h4 {
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .rec-item .rec-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .rec-item .rec-meta strong {
+            color: var(--danger);
+            font-size: 15px;
+        }
+
         @media (max-width: 900px) {
             .detail-layout {
                 grid-template-columns: 1fr;
@@ -196,7 +294,10 @@
     <div class="detail-layout">
         <div class="detail-main">
             <div class="detail-hero">
-                <img id="car-cover" src="/img/cars/car1.jpg" alt="车辆图片">
+                <div class="gallery-main">
+                    <img id="car-cover" src="/img/cars/car1.jpg" alt="车辆图片">
+                </div>
+                <div class="gallery-thumbs" id="car-thumbs"></div>
                 <div class="detail-info">
                     <h1 id="car-name">加载中...</h1>
                     <div class="detail-tags" id="car-tags"></div>
@@ -217,6 +318,11 @@
                 <div class="card-title">用户评价 <span id="review-count" style="color:var(--muted);font-size:14px;font-weight:400"></span></div>
                 <div class="review-list" id="review-list"></div>
             </div>
+
+            <div class="card">
+                <div class="card-title">同价位推荐</div>
+                <div class="rec-list" id="rec-list"></div>
+            </div>
         </div>
 
         <aside class="booking">
@@ -234,8 +340,10 @@
             </div>
             <div class="summary" id="price-summary">
                 <div class="row"><span>租赁天数</span><span id="sum-days">1 天</span></div>
-                <div class="row"><span>租金合计</span><span id="sum-rent">¥0.00</span></div>
+                <div class="row"><span>租金小计</span><span id="sum-rent">¥0.00</span></div>
                 <div class="row"><span>押金（可退）</span><span id="sum-deposit">¥0.00</span></div>
+                <div class="row total"><span>合计</span><span id="sum-total">¥0.00</span></div>
+                <div class="tip">合计 = 租金小计 + 押金，押金于还车验收后退还</div>
             </div>
             <div class="field">
                 <label>联系人</label>

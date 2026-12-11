@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>页面不存在 - 驰行租车</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="stylesheet" href="/css/common.css">
+    <style>
+        .error-wrap {
+            min-height: calc(100vh - 200px);
+            display: grid;
+            place-items: center;
+            padding: 60px 0;
+        }
+
+        .error-card {
+            max-width: 520px;
+            text-align: center;
+            background: #fff;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 46px 40px;
+        }
+
+        .error-code {
+            font-size: 84px;
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: 4px;
+            background: linear-gradient(135deg, #2563eb, #22d3ee);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .error-card h2 {
+            font-size: 22px;
+            margin: 14px 0 8px;
+        }
+
+        .error-card p {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        .error-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+    </style>
+</head>
+<body>
+<div id="site-header"></div>
+
+<div class="container">
+    <div class="error-wrap">
+        <div class="error-card">
+            <div class="error-code">404</div>
+            <h2>找不到这个页面</h2>
+            <p>你访问的地址可能已失效、被移动，或者链接输入有误。可以回到首页重新选择车辆下单。</p>
+            <div class="error-actions">
+                <a class="btn btn-primary" href="/index.html">返回首页</a>
+                <a class="btn btn-ghost" href="/cars.html">去选车</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer id="site-footer"></footer>
+
+<script src="/js/api.js"></script>
+<script src="/js/common.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        UI.renderHeader('');
+        UI.renderFooter();
+    });
+</script>
+</body>
+</html>

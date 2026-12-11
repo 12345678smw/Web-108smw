@@ -35,6 +35,12 @@
             <if test="status != null">
                 AND c.status = #{status}
             </if>
+            <if test="seats != null">
+                AND c.seats = #{seats}
+            </if>
+            <if test="gearbox != null and gearbox != ''">
+                AND c.gearbox = #{gearbox}
+            </if>
         </where>
         <choose>
             <when test="sort == 'priceAsc'">ORDER BY c.daily_price ASC</when>

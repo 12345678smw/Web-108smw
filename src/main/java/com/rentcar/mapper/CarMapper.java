@@ -20,6 +20,8 @@ public interface CarMapper extends BaseMapper<Car> {
                                @Param("minPrice") BigDecimal minPrice,
                                @Param("maxPrice") BigDecimal maxPrice,
                                @Param("status") Integer status,
+                               @Param("seats") Integer seats,
+                               @Param("gearbox") String gearbox,
                                @Param("sort") String sort);
 
     /**

@@ -9,7 +9,9 @@
         o.status, o.remark, o.create_time, o.update_time,
         c.car_name, c.cover_image, c.plate_number,
         u.username, u.nickname AS user_nickname,
-        (SELECT COUNT(*) FROM review r WHERE r.order_id = o.id) AS reviewed
+        (SELECT COUNT(*) FROM review r WHERE r.order_id = o.id) AS reviewed,
+        (SELECT r.content FROM review r WHERE r.order_id = o.id ORDER BY r.id DESC LIMIT 1) AS review_content,
+        (SELECT r.rating FROM review r WHERE r.order_id = o.id ORDER BY r.id DESC LIMIT 1) AS review_rating
     </sql>
 
     <select id="selectOrderPage" resultType="com.rentcar.vo.OrderVO">

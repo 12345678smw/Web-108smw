@@ -43,7 +43,7 @@ public class AdminCarController {
                                           @RequestParam(required = false) BigDecimal maxPrice,
                                           @RequestParam(required = false) Integer status,
                                           @RequestParam(defaultValue = "default") String sort) {
-        return Result.ok(carService.page(pageNo, pageSize, keyword, categoryId, minPrice, maxPrice, status, sort));
+        return Result.ok(carService.page(pageNo, pageSize, keyword, categoryId, minPrice, maxPrice, status, null, null, sort));
     }
 
     @Operation(summary = "车辆详情")

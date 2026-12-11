@@ -2,6 +2,33 @@
 const orderState = { pageNo: 1, pageSize: 5, status: '' };
 let currentUser = null;
 
+/* 待支付订单建议支付时限（分钟） */
+const PAY_LIMIT_MINUTES = 30;
+
+function parseTime(str) {
+    if (!str) return null;
+    const date = new Date(String(str).replace(' ', 'T'));
+    return isNaN(date.getTime()) ? null : date;
+}
+
+/* 待支付倒计时 */
+function updateCountdowns() {
+    document.querySelectorAll('.countdown[data-create]').forEach(el => {
+        const created = parseTime(el.dataset.create);
+        if (!created) return;
+        const left = created.getTime() + PAY_LIMIT_MINUTES * 60000 - Date.now();
+        if (left <= 0) {
+            el.classList.add('expired');
+            el.textContent = '支付已超时，建议取消后重新下单';
+            return;
+        }
+        const totalSeconds = Math.floor(left / 1000);
+        const mm = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
+        const ss = String(totalSeconds % 60).padStart(2, '0');
+        el.textContent = '支付剩余 ' + mm + ':' + ss;
+    });
+}
+
 async function loadProfile() {
     try {
         currentUser = await Api.get('/api/user/profile');
@@ -31,6 +58,7 @@ function actionButtons(order) {
             buttons.push('<button class="btn btn-ghost btn-sm" disabled>已评价</button>');
         }
     }
+    buttons.push('<button class="btn btn-ghost btn-sm" onclick="OrderPage.openDetail(' + order.id + ')">订单详情</button>');
     buttons.push('<button class="btn btn-ghost btn-sm" onclick="location.href=\'/car-detail.html?id=' + order.carId + '\'">查看车辆</button>');
     return buttons.join('');
 }
@@ -46,6 +74,9 @@ function renderOrders(list) {
             '<div class="order-head">' +
                 '<span>订单号：' + UI.escape(order.orderNo) + '</span>' +
                 '<span>下单时间：' + UI.escape(order.createTime || '') + '</span>' +
+                (order.status === 0
+                    ? '<span class="countdown" data-create="' + UI.escape(order.createTime || '') + '">支付剩余 --:--</span>'
+                    : '') +
                 UI.orderBadge(order.status) +
             '</div>' +
             '<div class="order-body">' +
@@ -56,6 +87,10 @@ function renderOrders(list) {
                         order.startDate + ' 至 ' + order.endDate + '</div>' +
                     '<div class="meta">联系人：' + UI.escape(order.contactName) + '　' + UI.escape(order.contactPhone) + '</div>' +
                     (order.remark ? '<div class="meta">备注：' + UI.escape(order.remark) + '</div>' : '') +
+                    (order.reviewed && order.reviewContent
+                        ? '<div class="review-echo"><span class="stars">' + '★'.repeat(order.reviewRating || 0) + '</span>' +
+                            UI.escape(order.reviewContent) + '</div>'
+                        : '') +
                 '</div>' +
                 '<div class="order-amount">' +
                     '<strong>¥' + UI.money(order.totalAmount) + '</strong>' +
@@ -77,6 +112,7 @@ async function loadOrders() {
             status: orderState.status
         });
         renderOrders(page.list);
+        updateCountdowns();
         UI.renderPager(document.getElementById('pager'), page, pageNo => {
             orderState.pageNo = pageNo;
             loadOrders();
@@ -107,6 +143,53 @@ const OrderPage = {
         } catch (e) {
             UI.toast(e.message, 'error');
         }
+    },
+
+    openDetail(orderId) {
+        Api.get('/api/user/orders/' + orderId).then(order => {
+            const rent = Number(order.totalAmount || 0);
+            const deposit = Number(order.deposit || 0);
+            const statusText = (ORDER_STATUS[order.status] || {}).text || '-';
+            const rows = list => list.map(row =>
+                '<div class="detail-row"><span>' + row[0] + '</span><strong>' + UI.escape(String(row[1])) + '</strong></div>'
+            ).join('');
+            const html =
+                '<div class="detail-section"><h4>车辆信息</h4>' +
+                    '<div class="detail-row"><span>车辆</span><strong>' + UI.escape(order.carName) + '</strong></div>' +
+                    rows([
+                        ['车牌号', order.plateNumber || '-'],
+                        ['租期', order.startDate + ' 至 ' + order.endDate],
+                        ['租赁天数', order.days + ' 天']
+                    ]) +
+                '</div>' +
+                '<div class="detail-section"><h4>费用明细</h4>' +
+                    rows([
+                        ['日租金', '¥' + UI.money(order.dailyPrice)],
+                        ['租金小计', '¥' + UI.money(rent)],
+                        ['押金（可退）', '¥' + UI.money(deposit)],
+                        ['合计', '¥' + UI.money(rent + deposit)]
+                    ]) +
+                '</div>' +
+                '<div class="detail-section"><h4>取还车信息</h4>' +
+                    rows([
+                        ['联系人', order.contactName || '-'],
+                        ['联系电话', order.contactPhone || '-'],
+                        ['备注', order.remark || '无']
+                    ]) +
+                '</div>' +
+                '<div class="detail-section"><h4>订单信息</h4>' +
+                    rows([
+                        ['订单号', order.orderNo],
+                        ['下单时间', order.createTime || '-'],
+                        ['订单状态', statusText]
+                    ]) +
+                '</div>' +
+                (order.reviewed && order.reviewContent
+                    ? '<div class="review-echo"><span class="stars">' + '★'.repeat(order.reviewRating || 0) + '</span>' +
+                        UI.escape(order.reviewContent) + '</div>'
+                    : '');
+            UI.openModal('订单详情', html, '<button class="btn btn-ghost" onclick="UI.closeModal()">关闭</button>');
+        }).catch(e => UI.toast(e.message, 'error'));
     },
 
     openReview(orderId) {
@@ -198,4 +281,5 @@ document.addEventListener('DOMContentLoaded', () => {
 
     loadProfile();
     loadOrders();
+    setInterval(updateCountdowns, 1000);
 });

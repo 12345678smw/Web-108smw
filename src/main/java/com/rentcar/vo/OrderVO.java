@@ -25,4 +25,14 @@ public class OrderVO extends RentalOrder {
      * 是否已评价：1已评价 0未评价
      */
     private Integer reviewed;
+
+    /**
+     * 评价内容（已评价时回显）
+     */
+    private String reviewContent;
+
+    /**
+     * 评价星级（已评价时回显）
+     */
+    private Integer reviewRating;
 }

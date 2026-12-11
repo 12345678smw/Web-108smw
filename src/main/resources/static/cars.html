@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>车辆列表 - 驰行租车</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <link rel="stylesheet" href="/css/common.css">
     <style>
         .page-head {
@@ -68,6 +69,49 @@
             min-width: 150px;
         }
 
+        .switch {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            color: var(--muted);
+            user-select: none;
+        }
+
+        .switch input {
+            display: none;
+        }
+
+        .switch .track {
+            width: 38px;
+            height: 22px;
+            border-radius: 999px;
+            background: #cbd5e1;
+            position: relative;
+            transition: .2s;
+        }
+
+        .switch .track::after {
+            content: "";
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #fff;
+            top: 2px;
+            left: 2px;
+            transition: .2s;
+        }
+
+        .switch input:checked + .track {
+            background: var(--brand);
+        }
+
+        .switch input:checked + .track::after {
+            transform: translateX(16px);
+        }
+
         .result-bar {
             display: flex;
             align-items: center;
@@ -75,6 +119,43 @@
             margin-bottom: 16px;
             color: var(--muted);
             font-size: 14px;
+        }
+
+        .skeleton-card {
+            background: #fff;
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .skeleton-card .sk-cover {
+            aspect-ratio: 16 / 10;
+        }
+
+        .skeleton-card .sk-line {
+            height: 13px;
+            border-radius: 7px;
+            margin: 14px 18px;
+        }
+
+        .skeleton-card .sk-line.short {
+            width: 45%;
+        }
+
+        .sk-cover,
+        .sk-line {
+            background: linear-gradient(90deg, #eef2f7 25%, #f8fafc 50%, #eef2f7 75%);
+            background-size: 200% 100%;
+            animation: skeleton 1.2s infinite;
+        }
+
+        @keyframes skeleton {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .empty .btn {
+            margin-top: 14px;
         }
 
         @media (max-width: 720px) {
@@ -91,7 +172,7 @@
 <div class="container">
     <div class="page-head">
         <h1>全部车辆</h1>
-        <p>支持按车型、价格与关键词筛选，点击车辆查看详情并在线下单</p>
+        <p>支持按车型、座位、变速箱、价格与关键词筛选，点击车辆查看详情并在线下单</p>
     </div>
 
     <div class="filter-panel">
@@ -112,12 +193,23 @@
                 <option value="priceDesc">价格从高到低</option>
                 <option value="new">最新上架</option>
             </select>
+            <label class="switch" title="仅显示状态为可租的车辆">
+                <input type="checkbox" id="only-available">
+                <span class="track"></span>
+                <span>只看可租</span>
+            </label>
             <button class="btn btn-primary btn-sm" id="search-btn">筛选</button>
             <button class="btn btn-ghost btn-sm" id="reset-btn">重置</button>
         </div>
         <div class="filter-line" id="category-line">
             <span class="label">车型</span>
             <span class="chip active" data-id="">全部</span>
+        </div>
+        <div class="filter-line" id="seats-line">
+            <span class="label">座位</span>
+        </div>
+        <div class="filter-line" id="gearbox-line">
+            <span class="label">变速箱</span>
         </div>
     </div>
 
@@ -126,9 +218,7 @@
         <span id="date-text"></span>
     </div>
 
-    <div class="car-grid" id="car-list">
-        <div class="empty">正在加载车辆...</div>
-    </div>
+    <div class="car-grid" id="car-list"></div>
     <div class="pager" id="pager"></div>
 </div>
 

@@ -1,10 +1,33 @@
 /* 车辆详情与在线下单 */
 let car = null;
 
+/* 多图图集：主图 + 缩略图切换 */
+function renderGallery(images, fallback) {
+    const cover = document.getElementById('car-cover');
+    const list = (images && images.length) ? images.slice() : [fallback || '/img/cars/car1.jpg'];
+    cover.src = list[0];
+
+    const thumbs = document.getElementById('car-thumbs');
+    if (list.length < 2) {
+        thumbs.style.display = 'none';
+        return;
+    }
+    thumbs.innerHTML = list.map((url, index) =>
+        '<img src="' + UI.escape(url) + '" data-index="' + index + '" class="' + (index === 0 ? 'active' : '') + '" alt="车辆实拍图 ' + (index + 1) + '">'
+    ).join('');
+    thumbs.querySelectorAll('img').forEach(img => {
+        img.addEventListener('click', () => {
+            cover.src = img.src;
+            thumbs.querySelectorAll('img').forEach(item => item.classList.remove('active'));
+            img.classList.add('active');
+        });
+    });
+}
+
 function renderDetail(data) {
     document.title = data.carName + ' - 驰行租车';
     document.getElementById('crumb-name').textContent = data.carName;
-    document.getElementById('car-cover').src = data.coverImage || '/img/cars/car1.jpg';
+    renderGallery(data.images, data.coverImage);
     document.getElementById('car-name').textContent = data.carName;
     document.getElementById('car-desc').textContent = data.description || '暂无更多介绍。';
     document.getElementById('booking-price').textContent = '¥' + UI.money(data.dailyPrice);
@@ -66,6 +89,42 @@ async function loadReviews(carId) {
     }
 }
 
+/* 同价位推荐：按当前车辆日租金 ±30% 取热门车型 */
+async function loadRecommendations(data) {
+    const box = document.getElementById('rec-list');
+    const price = Number(data.dailyPrice || 0);
+    const minPrice = Math.max(0, Math.floor(price * 0.7));
+    const maxPrice = Math.ceil(price * 1.3);
+    try {
+        const page = await Api.get('/api/cars/page', {
+            pageNo: 1,
+            pageSize: 4,
+            minPrice: minPrice,
+            maxPrice: maxPrice,
+            sort: 'hot'
+        });
+        const list = page.list.filter(item => item.id !== data.id).slice(0, 4);
+        if (!list.length) {
+            box.innerHTML = '<div class="empty" style="padding:12px 0;grid-column:1/-1">暂无同价位车辆</div>';
+            return;
+        }
+        box.innerHTML = list.map(item =>
+            '<a class="rec-item" href="/car-detail.html?id=' + item.id + '">' +
+                '<img src="' + UI.escape(item.coverImage || '/img/cars/car1.jpg') + '" alt="' + UI.escape(item.carName) + '" loading="lazy">' +
+                '<div class="rec-body">' +
+                    '<h4>' + UI.escape(item.carName) + '</h4>' +
+                    '<div class="rec-meta">' +
+                        '<span>' + item.seats + ' 座 · ' + UI.escape(item.gearbox || '自动') + '</span>' +
+                        '<strong>¥' + UI.money(item.dailyPrice) + '</strong>' +
+                    '</div>' +
+                '</div>' +
+            '</a>'
+        ).join('');
+    } catch (e) {
+        box.innerHTML = '<div class="empty" style="padding:12px 0;grid-column:1/-1">推荐车辆加载失败</div>';
+    }
+}
+
 function calcPrice() {
     if (!car) return;
     const start = document.getElementById('start-date').value;
@@ -73,8 +132,11 @@ function calcPrice() {
     if (!start || !end) return;
     const days = Math.round((new Date(end) - new Date(start)) / 86400000);
     const validDays = days > 0 ? days : 0;
+    const rent = Number(car.dailyPrice) * validDays;
     document.getElementById('sum-days').textContent = validDays + ' 天';
-    document.getElementById('sum-rent').textContent = '¥' + UI.money(Number(car.dailyPrice) * validDays);
+    document.getElementById('sum-rent').textContent = '¥' + UI.money(rent);
+    document.getElementById('sum-deposit').textContent = '¥' + UI.money(car.deposit);
+    document.getElementById('sum-total').textContent = '¥' + UI.money(rent + Number(car.deposit || 0));
 }
 
 function bindBooking() {
@@ -147,9 +209,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     try {
         car = await Api.get('/api/cars/' + id);
         renderDetail(car);
+        bindBooking();
         calcPrice();
         loadReviews(id);
-        bindBooking();
+        loadRecommendations(car);
     } catch (e) {
         UI.toast(e.message, 'error');
         document.getElementById('car-name').textContent = '车辆不存在';
